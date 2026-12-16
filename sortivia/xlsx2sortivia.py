@@ -15,7 +15,8 @@ Pestañas del Excel:
 Genera:
   actividades/<id>.json      → pública (sin puntos ni reglas): va al repositorio
   claves/<id>.clave.json     → privada (puntos, reglas y escala): se carga en el panel, NUNCA en el repositorio
-Calcula la mejor estrategia posible dentro del presupuesto y escala los puntos para que obtenga «puntos_objetivo».
+Calcula la mejor estrategia posible dentro del presupuesto y repondera los puntos de la clave para que esa
+estrategia sume «puntos_objetivo»: los puntos se guardan ya finales y el panel no reescala nada al puntuar.
 Escribe en el Excel las pestañas «Identificadores» y «Estrategia óptima».
 
 Uso: python3 -I xlsx2sortivia.py claves_v2.xlsx carpeta_actividades/ carpeta_claves/ [--rapido]
@@ -137,13 +138,34 @@ if num(P.get("limite2") or 0) > 0:   # segundo límite (p. ej., minutos) además
     act["limite2"] = {"valor": num(P.get("limite2")), "unidad": {"es": str(P.get("unidad2_es") or P.get("unidad2_en") or "").strip(), "en": str(P.get("unidad2_en") or P.get("unidad2_es") or "").strip()}}
 clave = {"schema": "sortivia-clave/3", "actividad": aid, "puntos": puntos, "reglas": reglas}
 
-# Estrategia óptima dentro del presupuesto → escala de puntos
+# Estrategia óptima dentro del presupuesto → reponderación de los puntos
 objetivo = num(P.get("puntos_objetivo") or 99)
-mejores = []
-for semilla in ((1, 2) if RAPIDO else (1, 2, 3, 4)):
-    mejores.append(OPT.optimizar(act, clave, act["presupuesto"], reinicios=8 if RAPIDO else 14, iteraciones=5000 if RAPIDO else 9000, semilla=semilla))
-bruto, plan = max(mejores, key=lambda x: x[0])
-clave["escala"] = {"objetivo": objetivo, "maximo": bruto, "presupuesto": act["presupuesto"]}
+
+def buscar():
+    m = [OPT.optimizar(act, clave, act["presupuesto"], reinicios=8 if RAPIDO else 14,
+                       iteraciones=5000 if RAPIDO else 9000, semilla=s)
+         for s in ((1, 2) if RAPIDO else (1, 2, 3, 4))]
+    return max(m, key=lambda x: x[0])
+
+bruto, plan = buscar()
+# Los puntos se reponderan aquí y se guardan ya finales en la clave: la mejor estrategia suma «objetivo»
+# puntos sin que el panel tenga que reescalar nada al puntuar. El redondeo a un decimal deja un resto,
+# que se corrige en la opción de más peso de esa estrategia.
+if bruto > 0:
+    f = objetivo / bruto
+    clave["puntos"] = {k: round(v * f, 1) for k, v in clave["puntos"].items()}
+    for r in clave.get("reglas", []):
+        r["puntos"] = round(r["puntos"] * f, 1)
+    total, det = OPT.puntos_detalle(act, clave, plan)
+    resto = round(objetivo - total, 1)
+    if resto:
+        cand = [(p, f"{bb}/{dd}/{oo}") for bb, dd, oo, p, c in det
+                if c and bb != "regla" and f"{bb}/{dd}/{oo}" in clave["puntos"]]
+        if cand:
+            k = max(cand)[1]
+            clave["puntos"][k] = round(clave["puntos"][k] + resto, 1)
+    bruto, plan = buscar()   # se vuelve a buscar con los puntos ya reponderados, para comprobarlo
+clave["escala"] = {"objetivo": objetivo, "tope": objetivo, "presupuesto": act["presupuesto"]}
 
 os.makedirs(out_pub_dir, exist_ok=True); os.makedirs(out_key_dir, exist_ok=True)
 json.dump(act, open(os.path.join(out_pub_dir, f"{aid}.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
@@ -167,8 +189,9 @@ L2 = act.get("limite2")
 T2 = f" y {OPT.coste2_total(act, plan):.0f} de {L2['valor']:.0f} {L2['unidad']['es'].split('|')[-1]}" if L2 else ""
 _, det = OPT.puntos_detalle(act, clave, plan)
 U = act["unidad"]["es"].split("|")[-1] if act.get("unidad") else "€"
-wo.append([f"Mejor estrategia encontrada con {act['presupuesto']:.0f} {U}: {bruto:.0f} puntos brutos → {objetivo:.0f} puntos ({int(objetivo // act['puntos_por_numero'])} números). Coste: {total_coste:.0f} {U}{T2}."])
+wo.append([f"Mejor estrategia encontrada con {act['presupuesto']:.0f} {U}: {bruto:.0f} puntos ({int(bruto // act['puntos_por_numero'])} números). Coste: {total_coste:.0f} {U}{T2}."])
 wo["A1"].font = Font(bold=True)
+wo.append(["Los puntos de la clave ya están reponderados para que esta estrategia sume los puntos objetivo: al puntuar no se reescala nada."])
 wo.append(["Es una referencia calculada automáticamente; si ves algo que no tiene sentido, ajusta los puntos o las reglas y vuelve a convertir."])
 wo.append([]); wo.append(["Bloque", "Decisión", "Elección", "Puntos que cuentan", f"Coste del bloque ({U})"])
 for c in wo[4]: c.font = Font(bold=True)
@@ -191,4 +214,4 @@ if reg:
 for c, w in zip("ABCDE", (20, 30, 60, 18, 20)): wo.column_dimensions[c].width = w
 wb.save(src)
 print(f"{aid}: {len(bloques)} bloques, {sum(len(b['decisiones']) for b in bloques)} decisiones, {len(puntos)} opciones, {len(reglas)} reglas")
-print(f"Mejor estrategia con {act['presupuesto']:.0f} {U}: {bruto:.0f} puntos brutos (coste {total_coste:.0f} {U}{T2}) → escala a {objetivo:.0f} puntos")
+print(f"Mejor estrategia con {act['presupuesto']:.0f} {U}: {bruto:.0f} puntos (coste {total_coste:.0f} {U}{T2}); puntos de la clave ya reponderados, objetivo {objetivo:.0f}")

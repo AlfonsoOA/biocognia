@@ -3,7 +3,7 @@
 Actividades de toma de decisiones y gamificación basadas en la metodología **ESTOPA**. Parte de BIOCOGNIA · Open Educational Technology.
 
 - **Autoría y desarrollo:** Alfonso Olaya Abril (Departamento de Bioquímica y Biología Molecular, Universidad de Córdoba).
-- **Versión:** 0.7.2.
+- **Versión:** 0.7.5.
 
 ## Cómo funciona una actividad
 
@@ -22,7 +22,7 @@ Se entra con Google. Hay dos papeles:
 
 Una cuenta sin autorizar ve un aviso con su identificador (UID) para enviárselo al administrador, que lo pega en «Profesorado → Autorizar».
 
-En cada sesión: código y enlace para los grupos, **árbitro automático** (calcula puntos y hace los sorteos; el panel debe estar abierto durante la clase), detalle de cada grupo (puntos, mejor opción de cada decisión fallada, reglas que han saltado, justificaciones), reabrir o reiniciar grupos, **Publicar las mejores elecciones** cuando el profesor quiera y descarga en CSV/JSON.
+En cada sesión: código y enlace para los grupos, **código QR** del enlace y botón **Proyectar** (código y QR a pantalla completa, para que los grupos entren desde el móvil; se cierra con Esc o pulsando encima), **árbitro automático** (calcula puntos y hace los sorteos; el panel debe estar abierto durante la clase), detalle de cada grupo (puntos, mejor opción de cada decisión fallada, reglas que han saltado, justificaciones), reabrir o reiniciar grupos, **Publicar las mejores elecciones** cuando el profesor quiera y descarga en CSV/JSON.
 
 **Actividad de muestra:** `sortivia/muestra.html` (enlazada desde la portada y desde la pantalla de entrada del panel) crea en el navegador, sin cuenta, una sesión de «El misterio del lago verde» (`ejemplo-lago-verde`, la de la plantilla Ejemplo_SORTIVIA.xlsx) con tres grupos ficticios en distintos momentos (ES/EN). Como es un ejemplo, su clave es pública (`sortivia/muestra/ejemplo-lago-verde.clave.json`); el panel la carga sola en la muestra. Datos y respuestas en `sortivia/muestra/muestra.js`.
 
@@ -63,7 +63,7 @@ Añadiendo `?demo` a la dirección (`…/sortivia/panel.html?demo` y `…/sortiv
 - Cada opción suma o resta los puntos de la clave. En las decisiones de **varias opciones** cuenta la mejor opción positiva marcada y **restan todas las negativas** (las trampas).
 - Los bloques se agrupan por **objetivos de la misión** (genoma, expresión génica, proteínas, producto, validación): en cada objetivo cuenta el bloque con más puntos. De los demás bloques solo cuentan sus errores; hacer dos bloques del mismo objetivo solo gasta más.
 - Las **reglas de coherencia** suman o restan. Las que llevan «Bloque» suman a ese bloque (solo cuentan si es el que puntúa en su objetivo).
-- **Escala:** el conversor busca la mejor estrategia posible dentro del presupuesto y escala los puntos para que obtenga `puntos_objetivo` (99 → 9 números): nadie tiene la victoria asegurada. La estrategia encontrada se escribe en la pestaña «Estrategia óptima» del Excel.
+- **Reponderación:** el conversor busca la mejor estrategia posible dentro del presupuesto y multiplica los puntos de todas las opciones y reglas para que esa estrategia sume `puntos_objetivo` (99 → 9 números): nadie tiene la victoria asegurada. Los puntos se guardan ya finales en la clave, así que al puntuar no se reescala nada y se ven tal cual son; el resto del redondeo se corrige en la opción de más peso de esa estrategia. La estrategia encontrada se escribe en la pestaña «Estrategia óptima» del Excel. Las claves antiguas, que llevaban `escala.maximo`, se siguen reescalando al puntuar y funcionan igual que antes.
 
 ## Añadir o modificar una actividad con Python (alternativa)
 

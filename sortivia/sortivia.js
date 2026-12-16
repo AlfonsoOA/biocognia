@@ -3,7 +3,7 @@
    BIOCOGNIA · Open Educational Technology · Alfonso Olaya Abril
    ============================================================ */
 "use strict";
-const SV_VERSION = "0.7.3";
+const SV_VERSION = "0.7.5";
 
 /* ---------- Cálculo de costes y puntos ---------- */
 // eleccion = { bloques: { [bloque]: { incluido: bool, dec: { [decision]: idOpcion | número (contadores) } } } }
@@ -132,11 +132,36 @@ function svPuntos(act, clave, eleccion) {
   for (const r of reglasOk) if (!r.bloque) { total += r.puntos; detalle.push({ regla: r.id, texto: r.texto, puntos: r.puntos, cuenta: true }); }
   return { total, detalle };
 }
-// Escala: la mejor estrategia posible dentro del presupuesto obtiene escala.objetivo puntos (p. ej., 99).
+// Puntos finales a partir del total bruto.
+// Claves reponderadas (lo habitual): los puntos de la clave ya son los definitivos, porque el conversor
+// los multiplicó para que la mejor estrategia sume escala.objetivo; aquí solo se trunca y se limita al tope.
+// Claves antiguas (con escala.maximo): se reescalan al puntuar, como se hacía antes.
 function svEscalar(clave, bruto) {
-  const e = clave.escala; if (!e || !e.maximo) return Math.floor(bruto);
-  const v = (bruto * e.objetivo) / e.maximo;
-  return v > 0 ? Math.min(e.objetivo, Math.floor(v)) : Math.floor(v);
+  const e = clave.escala || {};
+  if (e.maximo) {
+    const v = (bruto * e.objetivo) / e.maximo;
+    return v > 0 ? Math.min(e.objetivo, Math.floor(v)) : Math.floor(v);
+  }
+  const v = Math.floor(bruto);
+  return e.tope && v > e.tope ? e.tope : v;
+}
+// Reponderación: multiplica los puntos de la clave para que la mejor estrategia encontrada sume «objetivo»
+// y los deja ya finales, sin factor oculto. El redondeo a un decimal deja un resto, que se corrige en la
+// opción de más peso de esa estrategia para que el total cuadre exacto.
+function svReponderar(act, clave, plan, bruto, objetivo) {
+  if (!(bruto > 0)) return clave;
+  const f = objetivo / bruto, r1 = (x) => Math.round(x * 10) / 10;
+  clave.puntos = Object.fromEntries(Object.entries(clave.puntos).map(([k, v]) => [k, r1(v * f)]));
+  for (const r of clave.reglas || []) r.puntos = r1(r.puntos * f);
+  const { total, detalle } = svPuntos(act, clave, plan);
+  const resto = r1(objetivo - total);
+  if (resto) {
+    const cand = detalle.filter((e) => e.cuenta && e.opcion && clave.puntos[`${e.bloque}/${e.decision}/${e.opcion}`] != null)
+      .sort((a, b) => b.puntos - a.puntos)[0];
+    if (cand) { const k = `${cand.bloque}/${cand.decision}/${cand.opcion}`; clave.puntos[k] = r1(clave.puntos[k] + resto); }
+  }
+  clave.escala = { objetivo, tope: objetivo, presupuesto: act.presupuesto };
+  return clave;
 }
 // Textos en dos idiomas ({es, en}) o texto simple.
 function svT(x, lang) { return x && typeof x === "object" ? (x[lang] || x.es || x.en || "") : (x == null ? "" : String(x)); }

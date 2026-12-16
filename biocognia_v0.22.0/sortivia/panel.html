@@ -19,6 +19,14 @@
 <style>
 main.wrap { max-width: 1060px; }
 .code { font-family: var(--f-mono); font-size: clamp(2.2rem, 7vw, 3.4rem); letter-spacing: .18em; font-weight: 500; }
+.qrmini { width: 104px; height: 104px; background: #fff; padding: 6px; border-radius: 8px; flex: none; }
+.qrmini svg { display: block; width: 100%; height: 100%; }
+.proy { position: fixed; inset: 0; z-index: 99; background: #fff; color: #111; display: grid; place-items: center; padding: 3vmin; cursor: pointer; }
+.proy-in { display: flex; flex-direction: column; align-items: center; gap: 1.5vmin; text-align: center; }
+.proy-code { font-family: var(--f-mono); font-size: 11vmin; letter-spacing: .2em; font-weight: 500; line-height: 1; }
+.proy-qr { width: min(58vmin, 58vh); height: min(58vmin, 58vh); }
+.proy-qr svg { display: block; width: 100%; height: 100%; }
+.proy-url { font-family: var(--f-mono); font-size: clamp(.8rem, 2.2vmin, 1.4rem); word-break: break-all; margin: 0; }
 .kv { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; }
 .kv div { display: flex; flex-direction: column; } .kv b { font-family: var(--f-mono); font-size: 1.3rem; font-weight: 400; } .kv span { font-size: .8rem; color: var(--muted); }
 details.g > summary { cursor: pointer; list-style: none; }
@@ -52,7 +60,8 @@ ul.err { margin: 0; padding-left: 20px; color: var(--bad); font-size: .9rem; }
 <footer><div class="wrap" id="foot"></div></footer>
 <script src="../comun/panel_i18n.js?v=1.1"></script>
 <script src="../quaestia/firebase-config.js"></script>
-<script src="sortivia.js?v=0.7.4"></script>
+<script src="../comun/qrcode.js?v=1"></script>
+<script src="sortivia.js?v=0.7.5"></script>
 <script src="../comun/estudio.js?v=1"></script>
 <script src="../comun/estadisticas.js?v=1.1"></script>
 <script>
@@ -239,7 +248,7 @@ function vConversor() {
     if (c.fase === "hecho") {
       if (!(c.bruto > 0)) cuerpo += `<p class="notice" style="color:var(--bad)">No se ha encontrado ninguna estrategia con puntos positivos dentro del presupuesto. Revisa los precios, los puntos o el presupuesto.</p>`;
       else {
-        const coste = svCosteTotal(a, c.plan), nums = svNumeros(a, svEscalar(c.clave, c.bruto));
+        const coste = svCosteTotal(a, c.plan), pfin = c.puntosFinal != null ? c.puntosFinal : c.bruto, nums = svNumeros(a, svEscalar(c.clave, pfin));
         cuerpo += `<div class="stack"><p>${W("Mejor estrategia encontrada:", "Best strategy found:")} <b>${c.bruto} ${W("puntos brutos", "raw points")}</b> ${W("con un gasto de", "costing")} <b>${fmt(coste)}</b> (${W("de", "of")} ${fmt(a.presupuesto)})${a.limite2 ? ` ${W("y", "and")} <b>${svCant(svCoste2Total(a, c.plan), a.limite2.unidad, PANEL_LANG)}</b> (${W("de", "of")} ${svCant(a.limite2.valor, a.limite2.unidad, PANEL_LANG)})` : ""}. ${W("Se reescalan a", "Rescaled to")} <b>${c.objetivo} ${W("puntos", "points")}</b> → ${nums} ${W("número", "number")}${nums === 1 ? "" : "s"} ${W("de", "out of")} ${a.numeros}. ${W("Cualquier otra estrategia obtiene puntos en proporción.", "Any other strategy gets points in proportion.")}</p>
           <details><summary class="small">Ver la estrategia óptima</summary><div class="tablebox"><table class="plan"><thead><tr><th>Bloque</th><th>Decisión</th><th>Elección</th><th class="n">Coste</th></tr></thead><tbody>${planFilas(a, c.plan)}</tbody></table></div></details>
           <p class="small muted">Si la estrategia óptima no es la que tú esperabas, suele indicar puntos o reglas que conviene revisar en el Excel.</p>
@@ -263,6 +272,24 @@ function render() {
   m.innerHTML = P.sid ? vSesion() : P.vista === "conversor" ? vConversor() : P.vista === "profesorado" && admin() ? vProfesorado() : P.vista === "estadisticas" && admin() ? vEstadisticas() : vInicio();
 }
 function enlace(sid) { return location.href.replace(/panel\.html.*$/, "") + `?s=${sid}${SVB.demo && new URLSearchParams(location.search).has("demo") ? "&demo" : ""}`; }
+// Código QR del enlace de la sesión, como SVG escalable. Se genera en el navegador (comun/qrcode.js, MIT),
+// sin pedir nada a ningún servidor. Si algo fallara, se devuelve cadena vacía y queda el enlace de texto.
+function qrSvg(txt, cell = 4) {
+  try { const q = qrcode(0, "M"); q.addData(txt); q.make(); return q.createSvgTag({ cellSize: cell, margin: cell * 2, scalable: true }); }
+  catch (e) { return ""; }
+}
+// Pantalla de proyección: código y QR a tamaño grande para que los grupos entren desde el móvil.
+function proyectar(sid) {
+  const d = document.createElement("div");
+  d.className = "proy";
+  d.innerHTML = `<div class="proy-in"><p class="eyebrow">Código de la sesión</p><div class="proy-code">${esc(sid)}</div>
+    <div class="proy-qr">${qrSvg(enlace(sid), 6)}</div><p class="proy-url">${esc(enlace(sid))}</p>
+    <p class="small muted">Pulsa en cualquier sitio o Esc para cerrar</p></div>`;
+  const cerrar = () => { d.remove(); document.removeEventListener("keydown", tecla); };
+  const tecla = (e) => { if (e.key === "Escape") cerrar(); };
+  d.addEventListener("click", cerrar); document.addEventListener("keydown", tecla);
+  document.body.appendChild(d);
+}
 function vGrupoDet(g) {
   const h = g.historial || [];
   const rondas = h.map((r) => {
@@ -292,7 +319,8 @@ function vSesion() {
   return `<section class="panel stack"><div class="row"><button class="btn ghost small" id="volver">← Sesiones</button><span class="spacer"></span>${P.claves[P.act.id] ? `<button class="btn small ${s.solucion ? "" : "primary"}" id="solucion">${s.solucion ? "Ocultar las mejores elecciones" : "Publicar las mejores elecciones"}</button>` : ""}${s.estado === "abierta" ? `<button class="btn small" id="cerrar">Cerrar sesión</button>` : `<span class="pill">Cerrada</span>`}</div>
       ${s.solucion ? `<p class="small notice">Mejores elecciones publicadas: las ven los grupos que han terminado (ganado o sin rondas).</p>` : ""}
       <div class="row" style="align-items:flex-end;gap:24px"><div><p class="eyebrow">Código para los grupos</p><div class="code">${P.sid}</div></div>
-      <div class="stack" style="flex:1;min-width:240px"><p><b>${esc(s.nombre || "")}</b> · ${esc(svT(P.act.titulo, PANEL_LANG))}</p><div class="row"><input class="field num small" id="link" readonly value="${esc(enlace(P.sid))}" style="flex:1"><button class="btn small" id="copiar">Copiar enlace</button></div></div></div>
+      <div class="qrmini" title="Enlace de la sesión">${qrSvg(enlace(P.sid))}</div>
+      <div class="stack" style="flex:1;min-width:240px"><p><b>${esc(s.nombre || "")}</b> · ${esc(svT(P.act.titulo, PANEL_LANG))}</p><div class="row"><input class="field num small" id="link" readonly value="${esc(enlace(P.sid))}" style="flex:1"><button class="btn small" id="copiar">Copiar enlace</button><button class="btn small primary" id="proyectar">Proyectar</button></div></div></div>
       ${P.claves[P.act.id] ? "" : `<p class="notice">Falta cargar la clave de esta actividad: sin ella no se pueden calcular los puntos.</p>`}
       <label class="row small"><input type="checkbox" id="auto" ${P.auto ? "checked" : ""}> Árbitro automático: calcular puntos y hacer los sorteos en cuanto los grupos lo pidan (deja esta página abierta durante la clase).</label></section>
     ${s.estudio ? `<p class="small"><span class="pill go">Estudio BIOCOGNIA</span> ${gs.filter((g) => g.estudio === true).length} de ${gs.length} grupos participan. Solo sus datos, sin el nombre del grupo, entran en «Datos del estudio».</p>` : ""}
@@ -335,7 +363,7 @@ async function convertir(f) {
   const { bruto, plan } = await svOptimizar(r.act, r.clave, r.act.presupuesto, { progreso: (x) => { yo.prog = x; const p = $("#prog"); if (p) p.value = x; } });
   if (P.conv !== yo) return;   // se cargó otra hoja mientras tanto
   yo.bruto = bruto; yo.plan = plan; yo.fase = "hecho";
-  if (bruto > 0) yo.clave.escala = { objetivo: yo.objetivo, maximo: bruto, presupuesto: r.act.presupuesto };
+  if (bruto > 0) { svReponderar(r.act, yo.clave, plan, bruto, yo.objetivo); yo.puntosFinal = svPuntos(r.act, yo.clave, plan).total; }
   render();
 }
 async function guardarConv(estado) {
@@ -392,6 +420,7 @@ async function accion(t) {
   if (t.dataset.open) return abrir(t.dataset.open);
   if (t.id === "volver") { P.sid = null; P.msg = ""; await cargarSesiones(); return render(); }
   if (t.id === "copiar") { try { await navigator.clipboard.writeText($("#link").value); P.msg = "Enlace copiado."; } catch (er) { $("#link").select(); } return render(); }
+  if (t.id === "proyectar") return proyectar(P.sid);
   if (t.id === "solucion") {
     const nuevo = P.ses.solucion ? null : svSolucion(P.act, P.claves[P.act.id]);
     await SVB.cambiarSesion(P.sid, { solucion: nuevo }); P.ses.solucion = nuevo; return render();

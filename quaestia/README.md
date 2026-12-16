@@ -3,7 +3,7 @@
 Autoevaluación y autoaprendizaje de **Bioquímica metabólica**, con preguntas clasificadas según la taxonomía de Bloom (B1 Recordar → B6 Crear). Bilingüe (ES/EN). Parte de BIOCOGNIA.
 
 - **Banco de preguntas:** Guía de Bioquímica Metabólica (UCOPress, Universidad de Córdoba, 2026), https://doi.org/10.21071/000115 · eISBN 978-84-1072-031-2. Los archivos fuente de la Guía están en Zenodo (https://doi.org/10.5281/zenodo.22299277). Para citar las preguntas, cita la Guía; el banco no forma parte del registro del software.
-- **Versión:** 0.4.0 (estudiante, profesorado y envío automático opcional). Novedad: en «Mi progreso», mapa de calor tema × nivel de Bloom con lo hecho, lo que falta y el rendimiento; cada casilla abre un entrenamiento de ese tema y nivel.
+- **Versión:** 0.4.2 (estudiante, profesorado y envío automático opcional). Novedad: exportación de preguntas a Word desde `preguntas.html`. En 0.4.0, el mapa de calor tema × nivel de Bloom de «Mi progreso», con lo hecho, lo que falta y el rendimiento; cada casilla abre un entrenamiento de ese tema y nivel.
 
 ## Qué hace
 
@@ -11,6 +11,7 @@ Autoevaluación y autoaprendizaje de **Bioquímica metabólica**, con preguntas 
 - **Simulacro:** 50 preguntas con el reparto del examen (5/10/10/5/6/7/7 por tema), corrección al entregar.
 - **Preguntas cortas:** respuesta escrita, comparación con la del manual y autoevaluación.
 - **Mi progreso:** historial, nota media, evolución y rendimiento por nivel de Bloom.
+- **Exportar preguntas** (`preguntas.html`, enlazada desde el área de profesorado): selección por tema, sección, nivel de Bloom y tipo (test o corta), al azar o a mano, y descarga en Word. Dos versiones del mismo documento, para el alumnado (solo enunciados, con espacio para responder las cortas) o para el profesorado (con las correctas en negrita, la respuesta de las cortas y la justificación), en español o en inglés, con el identificador de cada pregunta en gris y la cita de la Guía al pie. Formatos: `.doc` (HTML que Word abre; alguna versión avisa de que el formato no coincide con la extensión) y `.docx` (sin aviso). El documento se genera en el navegador con `comun/docx.js`, sin enviar nada a ningún servidor.
 - **Profesorado:** crear tests por tema, nivel de Bloom o selección de preguntas, y compartirlos por enlace (`?test=…`), en versión imprimible con varios modelos o en Moodle XML; proponer preguntas (por GitHub o correo); guía «Cómo contribuir» y página de colaboradores.
 - **Exportación para investigación:** JSON y CSV en formato largo (un ítem por fila), solo si la persona ha dado su consentimiento.
 

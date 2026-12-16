@@ -6,7 +6,7 @@
 const CACHE = "biocognia-v1";
 const BASE = new URL("./", self.location).href;
 const PRECARGA = [
-  "./", "index.html", "manifest.webmanifest", "comun/pwa.js",
+  "./", "index.html", "manifest.webmanifest", "comun/pwa.js", "comun/banco.js",
   "comun/iconos/icono-192.png", "comun/iconos/icono-512.png",
   "quaestia/", "quaestia/firebase-config.js",
   ...[1, 2, 3, 4, 5, 6, 7].map((t) => `quaestia/data/tema0${t}.json`),

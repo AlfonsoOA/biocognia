@@ -283,6 +283,7 @@ table.answers.key td:last-child { text-align: left; }
 <main class="wrap" id="main"><p class="muted">Cargando el banco de preguntas…</p></main>
 <footer><div class="wrap" id="foot"></div></footer>
 
+<script src="../comun/banco.js?v=1"></script>
 <script src="firebase-config.js"></script>
 <script>
 "use strict";
@@ -290,8 +291,8 @@ table.answers.key td:last-child { text-align: left; }
    QUAESTIA — autoevaluación de Bioquímica metabólica (BIOCOGNIA)
    Versión 0.1 (estudiante). Sin servidor: datos en el navegador.
    ============================================================ */
-const APP_VERSION = "0.4.0";
-const TEMAS = [1, 2, 3, 4, 5, 6, 7];
+const APP_VERSION = "0.4.2";
+const TEMAS = BC_TEMAS;   // comun/banco.js
 
 /* ---------- Núcleo (equivale a metahub-core.js) ---------- */
 const CONFIG = {
@@ -327,11 +328,7 @@ function corregirPrueba(respuestas, cfg = CONFIG) {
   if (cfg.notaMinimaCero) nota = Math.max(0, nota);
   return { bruto, max, nota: Math.round(nota * 100) / 100, detalle };
 }
-function muestra(arr, n) {
-  const a = arr.slice();
-  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
-  return a.slice(0, n);
-}
+const muestra = bcMuestra;   // comun/banco.js
 function generarSimulacro(banco) {
   const test = banco.filter((q) => q.tipo === "test");
   const out = [];
@@ -339,14 +336,12 @@ function generarSimulacro(banco) {
   return out;
 }
 function generarEntrenamiento(banco, { temas, n, secciones, blooms }) {
-  let pool = banco.filter((q) => q.tipo === "test" && temas.includes(q.tema));
-  if (secciones.length) pool = pool.filter((q) => secciones.includes(q.seccion));
-  if (blooms.length) pool = pool.filter((q) => blooms.includes(q.bloom));
+  const pool = bcFiltrar(banco, { tipos: ["test"], temas, secciones, blooms });   // comun/banco.js
   return { preguntas: muestra(pool, Math.min(n, pool.length)), disponibles: pool.length };
 }
 
 /* ---------- Textos ---------- */
-const BLOOM = ["B1", "B2", "B3", "B4", "B5", "B6"];
+const BLOOM = BC_BLOOM;   // comun/banco.js
 const I18N = {
   es: {
     tagline: "Bioquímica metabólica", nav_home: "Inicio", nav_train: "Entrenamiento", nav_exam: "Simulacro", nav_short: "Preguntas cortas", nav_me: "Mi progreso",
@@ -448,11 +443,8 @@ function semanaCurso(fecha = new Date()) {
 
 /* ---------- Carga del banco ---------- */
 async function cargar() {
-  const datos = await Promise.all(TEMAS.map((t) => fetch(`data/tema0${t}.json`).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })));
-  for (const d of datos) {
-    S.meta[d.tema] = { titulo: d.titulo, secciones: d.secciones || {}, conceptos: d.conceptos_clave || {} };
-    for (const q of d.preguntas) S.banco.push(q);
-  }
+  const { banco, meta } = await bcCargarBanco();   // comun/banco.js
+  S.banco = banco; S.meta = meta;
 }
 
 /* ---------- Navegación ---------- */
@@ -906,7 +898,7 @@ if (document.readyState === "loading") document.addEventListener("DOMContentLoad
 Object.assign(CONFIG, { repo: "AlfonsoOA/biocognia", contacto: "b22olaba@uco.es", coordinador: "Alfonso Olaya Abril" });
 
 Object.assign(I18N.es, {
-  nav_teach: "Profesorado", mode_test: "Test del profesorado", r_title_test: "Resultado del test", by: "Propuesta por",
+  t_export: "Exportar preguntas a Word →", nav_teach: "Profesorado", mode_test: "Test del profesorado", r_title_test: "Resultado del test", by: "Propuesta por",
   t_title: "Profesorado", t_intro: "Crea tests a partir del banco y compártelos con tu alumnado, o propón preguntas nuevas para QUAESTIA.",
   t_sub_build: "Crear un test", t_sub_propose: "Proponer una pregunta", t_sub_guide: "Cómo contribuir", t_sub_credits: "Colaboradores",
   t_open_note: "El banco es abierto: el alumnado puede ver todas las preguntas y sus respuestas practicando. Estos tests sirven para practicar o para evaluación formativa, no como examen con preguntas reservadas.",
@@ -939,7 +931,7 @@ Object.assign(I18N.es, {
   cr_coord: "Coordinación y desarrollo", cr_bank: "Banco de preguntas original", cr_n: (n) => `${n} ${n === 1 ? "pregunta" : "preguntas"}`,
 });
 Object.assign(I18N.en, {
-  nav_teach: "Teachers", mode_test: "Teacher's test", r_title_test: "Test result", by: "Proposed by",
+  t_export: "Export questions to Word →", nav_teach: "Teachers", mode_test: "Teacher's test", r_title_test: "Test result", by: "Proposed by",
   t_title: "Teachers", t_intro: "Build tests from the bank and share them with your students, or propose new questions for QUAESTIA.",
   t_sub_build: "Build a test", t_sub_propose: "Propose a question", t_sub_guide: "How to contribute", t_sub_credits: "Contributors",
   t_open_note: "The bank is open: students can see every question and its answer while practicing. These tests are meant for practice or formative assessment, not as an exam with secret questions.",
@@ -1041,7 +1033,8 @@ function vTeach() {
   const tabs = [["build", "t_sub_build"], ["propose", "t_sub_propose"], ["guide", "t_sub_guide"], ["credits", "t_sub_credits"]]
     .map(([k, l]) => `<button type="button" class="btn ${sub === k ? "primary" : "ghost"}" data-tsub="${k}" ${sub === k ? 'aria-current="page"' : ""}>${T(l)}</button>`).join("");
   const body = { build: vBuild, propose: vPropose, guide: () => `<section class="prose stack">${GUIA[S.lang]}</section>`, credits: vCredits }[sub]();
-  return `<div class="stack-lg"><div class="stack"><h1>${T("t_title")}</h1><p class="muted">${T("t_intro")}</p></div><nav class="row" aria-label="${T("t_title")}">${tabs}</nav>${body}</div>`;
+  return `<div class="stack-lg"><div class="stack"><h1>${T("t_title")}</h1><p class="muted">${T("t_intro")}</p>
+    <p class="small"><a href="preguntas.html">${T("t_export")}</a></p></div><nav class="row" aria-label="${T("t_title")}">${tabs}</nav>${body}</div>`;
 }
 
 /* ---------- Crear un test ---------- */

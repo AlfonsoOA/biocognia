@@ -62,6 +62,7 @@ ul.err { margin: 0; padding-left: 20px; color: var(--bad); font-size: .9rem; }
 <script src="../quaestia/firebase-config.js"></script>
 <script src="../comun/qrcode.js?v=1"></script>
 <script src="sortivia.js?v=0.7.5"></script>
+<script src="../comun/estudio.js?v=1"></script>
 <script src="../comun/estadisticas.js?v=1.1"></script>
 <script>
 "use strict";
@@ -173,6 +174,7 @@ function vNueva() {
   return `<section class="panel stack"><h2>Nueva sesión</h2><form id="nueva" class="row">
     <select class="field" name="act">${porAsignatura(usables).map(([k, l]) => `<optgroup label="${esc(etiquetaAsig(k))}">${l.map((a) => `<option value="${a.id}">${esc(svT(a.titulo, PANEL_LANG))}${a.estado !== "publicada" ? " (sin publicar: solo para pruebas)" : ""}</option>`).join("")}</optgroup>`).join("")}</select>
     <input class="field" name="nombre" placeholder="Nombre (p. ej., BMSi 2026-27 · grupo A)" style="flex:1;min-width:220px" maxlength="80">
+    ${admin() ? `<label class="small" style="display:flex;gap:6px;align-items:center"><input type="checkbox" name="estudio"> Sesión del estudio BIOCOGNIA</label>` : ""}
     <button class="btn primary" type="submit">Crear sesión</button></form></section>`;
 }
 function vSesiones() {
@@ -247,7 +249,7 @@ function vConversor() {
       if (!(c.bruto > 0)) cuerpo += `<p class="notice" style="color:var(--bad)">No se ha encontrado ninguna estrategia con puntos positivos dentro del presupuesto. Revisa los precios, los puntos o el presupuesto.</p>`;
       else {
         const coste = svCosteTotal(a, c.plan), pfin = c.puntosFinal != null ? c.puntosFinal : c.bruto, nums = svNumeros(a, svEscalar(c.clave, pfin));
-        cuerpo += `<div class="stack"><p>${W("Mejor estrategia encontrada:", "Best strategy found:")} <b>${c.objetivo} ${W("puntos", "points")}</b> ${W("con un gasto de", "costing")} <b>${fmt(coste)}</b> (${W("de", "of")} ${fmt(a.presupuesto)})${a.limite2 ? ` ${W("y", "and")} <b>${svCant(svCoste2Total(a, c.plan), a.limite2.unidad, PANEL_LANG)}</b> (${W("de", "of")} ${svCant(a.limite2.valor, a.limite2.unidad, PANEL_LANG)})` : ""} → ${nums} ${W("número", "number")}${nums === 1 ? "" : "s"} ${W("de", "out of")} ${a.numeros}. ${W("Los puntos de la clave ya están reponderados para que esa estrategia sume esos puntos: al puntuar no se reescala nada.", "The key's points are already reweighted so that this strategy adds up to that total: nothing is rescaled when scoring.")}</p>
+        cuerpo += `<div class="stack"><p>${W("Mejor estrategia encontrada:", "Best strategy found:")} <b>${c.bruto} ${W("puntos brutos", "raw points")}</b> ${W("con un gasto de", "costing")} <b>${fmt(coste)}</b> (${W("de", "of")} ${fmt(a.presupuesto)})${a.limite2 ? ` ${W("y", "and")} <b>${svCant(svCoste2Total(a, c.plan), a.limite2.unidad, PANEL_LANG)}</b> (${W("de", "of")} ${svCant(a.limite2.valor, a.limite2.unidad, PANEL_LANG)})` : ""}. ${W("Se reescalan a", "Rescaled to")} <b>${c.objetivo} ${W("puntos", "points")}</b> → ${nums} ${W("número", "number")}${nums === 1 ? "" : "s"} ${W("de", "out of")} ${a.numeros}. ${W("Cualquier otra estrategia obtiene puntos en proporción.", "Any other strategy gets points in proportion.")}</p>
           <details><summary class="small">Ver la estrategia óptima</summary><div class="tablebox"><table class="plan"><thead><tr><th>Bloque</th><th>Decisión</th><th>Elección</th><th class="n">Coste</th></tr></thead><tbody>${planFilas(a, c.plan)}</tbody></table></div></details>
           <p class="small muted">Si la estrategia óptima no es la que tú esperabas, suele indicar puntos o reglas que conviene revisar en el Excel.</p>
           <div class="row">${ch.error ? "" : admin() ? `<button class="btn primary" id="c-pub">Guardar y publicar</button><button class="btn" id="c-bor">Guardar como borrador</button>` : `<button class="btn primary" id="c-bor">Guardar como borrador</button>`}<button class="btn ghost" id="c-dl">Descargar JSON (actividad y clave)</button></div></div>`;
@@ -321,10 +323,11 @@ function vSesion() {
       <div class="stack" style="flex:1;min-width:240px"><p><b>${esc(s.nombre || "")}</b> · ${esc(svT(P.act.titulo, PANEL_LANG))}</p><div class="row"><input class="field num small" id="link" readonly value="${esc(enlace(P.sid))}" style="flex:1"><button class="btn small" id="copiar">Copiar enlace</button><button class="btn small primary" id="proyectar">Proyectar</button></div></div></div>
       ${P.claves[P.act.id] ? "" : `<p class="notice">Falta cargar la clave de esta actividad: sin ella no se pueden calcular los puntos.</p>`}
       <label class="row small"><input type="checkbox" id="auto" ${P.auto ? "checked" : ""}> Árbitro automático: calcular puntos y hacer los sorteos en cuanto los grupos lo pidan (deja esta página abierta durante la clase).</label></section>
+    ${s.estudio ? `<p class="small"><span class="pill go">Estudio BIOCOGNIA</span> ${gs.filter((g) => g.estudio === true).length} de ${gs.length} grupos participan. Solo sus datos, sin el nombre del grupo, entran en «Datos del estudio».</p>` : ""}
     <section class="stack"><div class="kv"><div><b>${gs.length}</b><span>Grupos</span></div><div><b>${gs.filter((g) => g.estado === "editando").length}</b><span>Decidiendo</span></div><div><b>${gan}</b><span>Han ganado</span></div><div><b>${gs.filter((g) => g.estado === "terminado").length}</b><span>Sin rondas</span></div></div>
       <div class="tablebox"><table><thead><tr><th style="width:22%">Grupo</th><th class="n" style="width:9%">Ronda</th><th style="width:20%">Estado</th><th class="n" style="width:14%">Gasto</th><th class="n" style="width:10%">Puntos</th><th class="n" style="width:10%">Números</th><th class="n" style="width:15%">Sorteo</th></tr></thead>
       <tbody>${filas || `<tr><td colspan="7" class="muted">Esperando a que entren los grupos…</td></tr>`}</tbody></table></div>
-      <div class="row"><button class="btn" id="csv" ${gs.length ? "" : "disabled"}>Descargar CSV de decisiones</button><button class="btn" id="csvj" ${gs.length ? "" : "disabled"}>Descargar CSV de justificaciones</button><button class="btn ghost" id="json" ${gs.length ? "" : "disabled"}>JSON completo</button><span class="small muted">${esc(P.msg)}</span></div></section>`;
+      <div class="row"><button class="btn" id="csv" ${gs.length ? "" : "disabled"}>Descargar CSV de decisiones</button><button class="btn" id="csvj" ${gs.length ? "" : "disabled"}>Descargar CSV de justificaciones</button><button class="btn ghost" id="json" ${gs.length ? "" : "disabled"}>JSON completo</button>${s.estudio && admin() ? `<button class="btn" id="estjson">Datos del estudio (JSON)</button>` : ""}<span class="small muted">${esc(P.msg)}</span></div></section>`;
 }
 
 /* ---------- Exportación ---------- */
@@ -450,6 +453,7 @@ async function accion(t) {
   const stamp = new Date().toISOString().slice(0, 10);
   if (t.id === "csv") return save(`sortivia_${P.act.id}_${P.sid}_decisiones_${stamp}.csv`, csvDecisiones(), "text/csv");
   if (t.id === "csvj") return save(`sortivia_${P.act.id}_${P.sid}_justificaciones_${stamp}.csv`, csvJust(), "text/csv");
+  if (t.id === "estjson") return save(`estudio_sortivia_${P.act.id}_${P.sid}_${stamp}.json`, JSON.stringify(bcEstExport("sortivia", P.sid, P.ses, P.act.id, P.grupos), null, 1), "application/json");
   if (t.id === "json") return save(`sortivia_${P.act.id}_${P.sid}_${stamp}.json`, JSON.stringify({ sesion: { id: P.sid, ...P.ses }, actividad: P.act.id, grupos: P.grupos }, null, 1), "application/json");
 }
 function fallo(er) {
@@ -471,7 +475,7 @@ document.addEventListener("change", async (e) => {
 document.addEventListener("submit", (e) => {
   const f = e.target; e.preventDefault();
   (async () => {
-    if (f.id === "nueva") { if (!f.act.value) return; const sid = await SVB.crearSesion({ actividad: f.act.value, nombre: f.nombre.value.trim() }); await cargarSesiones(); return abrir(sid); }
+    if (f.id === "nueva") { if (!f.act.value) return; const sid = await SVB.crearSesion({ actividad: f.act.value, nombre: f.nombre.value.trim(), ...(f.estudio && f.estudio.checked ? { estudio: true } : {}) }); await cargarSesiones(); return abrir(sid); }
     if (f.id === "nprof") {
       const uid = f.uid.value.trim();
       await SVB.guardarProfesor(uid, { nombre: f.nombre.value.trim(), correo: f.correo.value.trim(), centro: f.centro.value.trim(), activo: true, alta: Date.now() });

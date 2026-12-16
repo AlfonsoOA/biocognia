@@ -14,6 +14,11 @@ service cloud.firestore {
     function propio() {
       return request.auth != null && resource.data.uid == request.auth.uid;
     }
+    // Código de participante (opcional): aleatorio, estable, de hasta 12 caracteres.
+    function participanteValido() {
+      return !('participante' in request.resource.data)
+        || (request.resource.data.participante is string && request.resource.data.participante.size() <= 12);
+    }
     function creacionValida(campos) {
       return request.auth != null
         && request.resource.data.uid == request.auth.uid
@@ -26,7 +31,8 @@ service cloud.firestore {
 
     match /intentos/{id} {
       allow create: if creacionValida(['uid', 'creado', 'app', 'app_version', 'grupo', 'modo', 'fecha', 'semana_curso', 'n_intento',
-                                        'nota', 'bruto', 'max', 'duracion_s', 'lang', 'config', 'items'])
+                                        'nota', 'bruto', 'max', 'duracion_s', 'lang', 'config', 'items', 'participante'])
+                    && participanteValido()
                     && request.resource.data.items is list
                     && request.resource.data.items.size() <= 200;
       allow read, delete: if esAdmin() || propio();
@@ -34,7 +40,8 @@ service cloud.firestore {
     }
 
     match /cortas/{id} {
-      allow create: if creacionValida(['uid', 'creado', 'app', 'app_version', 'grupo', 'id', 'autoeval', 'fecha', 'semana_curso', 'longitud'])
+      allow create: if creacionValida(['uid', 'creado', 'app', 'app_version', 'grupo', 'id', 'autoeval', 'fecha', 'semana_curso', 'longitud', 'participante'])
+                    && participanteValido()
                     && request.resource.data.autoeval in ['bien', 'parcial', 'mal'];
       allow read, delete: if esAdmin() || propio();
       allow update: if false;

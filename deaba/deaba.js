@@ -3,7 +3,7 @@
    BIOCOGNIA · Open Educational Technology · Alfonso Olaya Abril
    ============================================================ */
 "use strict";
-const DB_VERSION = "0.2.4";
+const DB_VERSION = "0.2.5";
 
 /* ---------- Utilidades ---------- */
 const $ = (s, r = document) => r.querySelector(s);
@@ -206,7 +206,7 @@ function dbBackendDemo() {
     demo: true,
     async init() { return me; }, uid: () => me,
     async sesion(sid) { const s = read().sesiones[sid]; return s ? { ...s, grupos: undefined } : null; },
-    async unirse(sid, nombre) { const d = read(); const s = d.sesiones[sid]; if (!s || s.estado !== "abierta") throw new Error("sesion"); s.grupos[me] = s.grupos[me] || { nombre, estado: "editando", resp: null, actualizado: Date.now() }; s.grupos[me].nombre = nombre; write(d); },
+    async unirse(sid, nombre, estudio) { const d = read(); const s = d.sesiones[sid]; if (!s || s.estado !== "abierta") throw new Error("sesion"); s.grupos[me] = s.grupos[me] || { nombre, estado: "editando", resp: null, actualizado: Date.now() }; s.grupos[me].nombre = nombre; if (typeof estudio === "boolean") s.grupos[me].estudio = estudio; write(d); },
     verGrupo(sid, cb) { watch(() => { const s = read().sesiones[sid]; cb(s && s.grupos[me] ? s.grupos[me] : null); }); },
     async cambiarGrupo(sid, patch) { dbComprobar(patch); const d = read(); Object.assign(d.sesiones[sid].grupos[me], patch, { actualizado: Date.now() }); write(d); },
     verSesion(sid, cb) { watch(() => { const s = read().sesiones[sid]; cb(s ? { ...s, grupos: undefined } : null); }); },
@@ -251,10 +251,10 @@ function dbBackendFirebase() {
     async init() { await ready; if (!auth.currentUser) await M.authM.signInAnonymously(auth); return auth.currentUser.uid; },
     uid: () => auth.currentUser && auth.currentUser.uid,
     async sesion(sid) { await ready; const s = await F().getDoc(sref(sid)); return s.exists() ? s.data() : null; },
-    async unirse(sid, nombre) {
+    async unirse(sid, nombre, estudio) {
       const uid = await this.init(); const ref = gref(sid, uid); const s = await F().getDoc(ref).catch(() => null);
-      if (s && s.exists()) await F().updateDoc(ref, { nombre, actualizado: F().serverTimestamp() });
-      else await F().setDoc(ref, { nombre, estado: "editando", resp: null, actualizado: F().serverTimestamp() });
+      if (s && s.exists()) await F().updateDoc(ref, { nombre, ...(typeof estudio === "boolean" ? { estudio } : {}), actualizado: F().serverTimestamp() });
+      else await F().setDoc(ref, { nombre, ...(typeof estudio === "boolean" ? { estudio } : {}), estado: "editando", resp: null, actualizado: F().serverTimestamp() });
     },
     verGrupo(sid, cb) { F().onSnapshot(gref(sid, auth.currentUser.uid), (d) => cb(d.exists() ? d.data() : null), () => cb(null)); },
     async cambiarGrupo(sid, patch) { await F().updateDoc(gref(sid, auth.currentUser.uid), { ...patch, actualizado: F().serverTimestamp() }); },

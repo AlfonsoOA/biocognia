@@ -16,6 +16,11 @@ service cloud.firestore {
     function propio() {
       return request.auth != null && resource.data.uid == request.auth.uid;
     }
+    // Código de participante (opcional): aleatorio, estable, de hasta 12 caracteres.
+    function participanteValido() {
+      return !('participante' in request.resource.data)
+        || (request.resource.data.participante is string && request.resource.data.participante.size() <= 12);
+    }
     function creacionValida(campos) {
       return request.auth != null
         && request.resource.data.uid == request.auth.uid
@@ -28,7 +33,8 @@ service cloud.firestore {
 
     match /intentos/{id} {
       allow create: if creacionValida(['uid', 'creado', 'app', 'app_version', 'grupo', 'modo', 'fecha', 'semana_curso', 'n_intento',
-                                        'nota', 'bruto', 'max', 'duracion_s', 'lang', 'config', 'items'])
+                                        'nota', 'bruto', 'max', 'duracion_s', 'lang', 'config', 'items', 'participante'])
+                    && participanteValido()
                     && request.resource.data.items is list
                     && request.resource.data.items.size() <= 200;
       allow read, delete: if esAdmin() || propio();
@@ -36,7 +42,8 @@ service cloud.firestore {
     }
 
     match /cortas/{id} {
-      allow create: if creacionValida(['uid', 'creado', 'app', 'app_version', 'grupo', 'id', 'autoeval', 'fecha', 'semana_curso', 'longitud'])
+      allow create: if creacionValida(['uid', 'creado', 'app', 'app_version', 'grupo', 'id', 'autoeval', 'fecha', 'semana_curso', 'longitud', 'participante'])
+                    && participanteValido()
                     && request.resource.data.autoeval in ['bien', 'parcial', 'mal'];
       allow read, delete: if esAdmin() || propio();
       allow update: if false;
@@ -85,7 +92,9 @@ service cloud.firestore {
       allow update, delete: if esAdmin() || (esProfesor() && resource.data.propietario == request.auth.uid);
 
       match /grupos/{gid} {
-        function camposGrupo() { return ['nombre', 'ronda', 'estado', 'eleccion', 'justif', 'coste', 'actualizado', 'elegidos']; }
+        function camposGrupo() { return ['nombre', 'ronda', 'estado', 'eleccion', 'justif', 'coste', 'actualizado', 'elegidos', 'estudio']; }
+        // estudio: decisión del grupo sobre su participación en el estudio BIOCOGNIA (opcional, booleano).
+        function estudioValido() { return !('estudio' in despues()) || despues().estudio is bool; }
         function sesion() { return get(/databases/$(database)/documents/sesiones/$(sid)).data; }
         function sesionAbierta() { return sesion().estado == 'abierta'; }
         function esDueno() { return esProfesor() && sesion().propietario == request.auth.uid; }
@@ -96,12 +105,12 @@ service cloud.firestore {
         allow read: if esAdmin() || esDueno() || esGrupo();
         allow create: if esGrupo() && sesionAbierta()
                       && despues().keys().hasOnly(camposGrupo())
-                      && despues().estado == 'editando' && despues().ronda == 1
+                      && despues().estado == 'editando' && despues().ronda == 1 && estudioValido()
                       && despues().nombre is string && despues().nombre.size() <= 40;
         // El grupo solo puede: editar y enviar; elegir números y pedir el sorteo; pasar a la ronda siguiente tras fallar.
         // Los puntos, los números y el sorteo los escribe el profesor de la sesión (o el administrador).
         allow update: if esAdmin() || esDueno() || (esGrupo() && sesionAbierta()
-                      && despues().diff(antes()).affectedKeys().hasOnly(camposGrupo())
+                      && despues().diff(antes()).affectedKeys().hasOnly(camposGrupo()) && estudioValido()
                       && despues().nombre is string && despues().nombre.size() <= 40
                       && despues().ronda >= antes().ronda && despues().ronda <= 5
                       && ( (antes().estado == 'editando' && despues().estado in ['editando', 'enviado'] && despues().ronda == antes().ronda)
@@ -149,17 +158,19 @@ service cloud.firestore {
         function dgrupo() { return request.auth != null && request.auth.uid == gid; }
         // Cada grupo solo ve y edita su propio documento. La nota y los avisos los escribe el profesor.
         allow read: if esAdmin() || ddueno() || dgrupo();
-        allow create: if dgrupo() && dabierta()
-                      && request.resource.data.keys().hasOnly(['nombre', 'estado', 'resp', 'actualizado'])
+        // estudio: decisión del grupo sobre su participación en el estudio BIOCOGNIA (opcional, booleano).
+        function destudio() { return !('estudio' in request.resource.data) || request.resource.data.estudio is bool; }
+        allow create: if dgrupo() && dabierta() && destudio()
+                      && request.resource.data.keys().hasOnly(['nombre', 'estado', 'resp', 'actualizado', 'estudio'])
                       && request.resource.data.estado == 'editando'
                       && request.resource.data.nombre is string && request.resource.data.nombre.size() <= 40;
-        allow update: if esAdmin() || ddueno() || (dgrupo() && dabierta()
+        allow update: if esAdmin() || ddueno() || (dgrupo() && dabierta() && destudio()
                       && request.resource.data.nombre is string && request.resource.data.nombre.size() <= 40
                       && ( (resource.data.estado == 'editando'
-                            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nombre', 'estado', 'resp', 'actualizado'])
+                            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nombre', 'estado', 'resp', 'actualizado', 'estudio'])
                             && request.resource.data.estado in ['editando', 'enviado'])
                         || (resource.data.estado == 'enviado'
-                            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nombre', 'revision', 'actualizado'])) ));
+                            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nombre', 'revision', 'actualizado', 'estudio'])) ));
         allow delete: if esAdmin() || ddueno();
       }
     }

@@ -39,7 +39,8 @@
 <main class="wrap" id="main"><p class="muted">…</p></main>
 <footer><div class="wrap" id="foot"></div></footer>
 <script src="../quaestia/firebase-config.js"></script>
-<script src="deaba.js?v=0.2.4"></script>
+<script src="deaba.js?v=0.2.5"></script>
+<script src="../comun/estudio.js?v=1"></script>
 <script>
 "use strict";
 const I = {
@@ -102,18 +103,21 @@ function chrome() {
   $("#tagline").textContent = T("tagline");
   for (const b of document.querySelectorAll(".lang button")) b.setAttribute("aria-pressed", b.dataset.lang === S.lang);
   $("#who").textContent = S.g && S.sid ? `${S.g.nombre} · ${S.sid}` : "";
-  $("#foot").innerHTML = `${T("f")} · v${DB_VERSION} · <a href="panel.html">${S.lang === "en" ? "Teachers" : "Profesorado"}</a> · <a href="proponer.html">${S.lang === "en" ? "Propose an activity" : "Proponer una actividad"}</a>${DBB.demo ? ` · <span class="pill go">${T("demo")}</span>` : ""}`;
+  $("#foot").innerHTML = `${T("f")} · v${DB_VERSION} · <a href="panel.html">${S.lang === "en" ? "Teachers" : "Profesorado"}</a> · <a href="proponer.html">${S.lang === "en" ? "Propose an activity" : "Proponer una actividad"}</a>${DBB.demo ? ` · <span class="pill go">${T("demo")}</span>` : ""}${bcEstPie(S.lang, S.ses, S.g)}`;
 }
 
 /* ---------- Entrar ---------- */
-function vJoin(msg) {
+function vJoin(msg, o = {}) {
   const q = new URLSearchParams(location.search);
   let nombre = ""; try { nombre = localStorage.getItem("db.nombre") || ""; } catch (e) {}
+  if (o.name != null) nombre = o.name;
+  const code = o.code != null ? o.code : (q.get("s") || "").toUpperCase();
   return `<section class="panel stack" style="max-width:520px"><h1>${T("join_t")}</h1>
     <form id="join" class="stack" novalidate>
-      <label class="stack small">${T("join_code")}<input class="field num" name="code" autocomplete="off" maxlength="8" value="${esc((q.get("s") || "").toUpperCase())}" style="text-transform:uppercase;letter-spacing:.15em;font-size:1.2rem"></label>
+      <label class="stack small">${T("join_code")}<input class="field num" name="code" autocomplete="off" maxlength="8" value="${esc(code)}" style="text-transform:uppercase;letter-spacing:.15em;font-size:1.2rem"></label>
       <label class="stack small">${T("join_name")}<input class="field" name="name" maxlength="40" placeholder="${T("join_name_ph")}" value="${esc(nombre)}"></label>
       <p class="small muted">${T("join_hint")}</p>
+      ${o.estudio ? bcEstCampo(S.lang) : ""}
       ${msg ? `<p class="notice small" role="alert">${msg}</p>` : ""}
       <div><button class="btn primary" type="submit">${T("join_btn")}</button></div>
     </form></section>`;
@@ -258,6 +262,8 @@ let revT = null;
 function guardarRevision(v) { clearTimeout(revT); revT = setTimeout(() => DBB.cambiarGrupo(S.sid, { revision: v }).catch(() => {}), 700); }
 
 document.addEventListener("click", async (e) => {
+  const est = e.target.closest && e.target.closest("[data-estudio]");
+  if (est) { try { await DBB.cambiarGrupo(S.sid, { estudio: est.dataset.estudio === "1" }); } catch (err) {} return; }
   const t = e.target.closest("button"); if (!t) return;
   if (t.dataset.lang) { S.lang = t.dataset.lang; dbSetLang(S.lang); return S.g ? rerender() : (chrome(), main().innerHTML = vJoin()); }
   if (t.dataset.delruta) { const a = getPath(t.dataset.delruta) || []; setPath(t.dataset.delruta, a.filter((x) => x !== t.dataset.v)); guardar(); return rerender(); }
@@ -353,7 +359,12 @@ document.addEventListener("submit", async (e) => {
     await DBB.init();
     const ses = await DBB.sesion(sid);
     if (!ses || ses.estado !== "abierta") { main().innerHTML = vJoin(T("join_bad")); return; }
-    await DBB.unirse(sid, nombre);
+    let estudio;
+    if (ses.estudio === true) {
+      estudio = f.querySelector("#estudio-box") ? bcEstLeer(f) : null;
+      if (estudio === null) { main().innerHTML = vJoin(f.querySelector("#estudio-box") ? bcEstT(S.lang, "falta") : "", { code: sid, name: f.name.value, estudio: true }); return; }
+    }
+    await DBB.unirse(sid, nombre, estudio);
     try { localStorage.setItem("db.nombre", nombre); } catch (err) {}
     await empezar(sid, ses);
   } catch (err) { main().innerHTML = vJoin(T("join_err")); }

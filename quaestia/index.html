@@ -371,7 +371,7 @@ const I18N = {
     me_map: "Qué has practicado y cómo te va", me_map_note: "Cada casilla cruza un tema (columnas) con un nivel de Bloom (filas). El número grande es tu porcentaje de puntos en esas preguntas y el pequeño, cuántas distintas has hecho de las que hay. Cuanto más intenso el color, mejor te va. Pulsa una casilla para practicar justo eso.", me_map_low: "0 %", me_map_high: "100 %", me_map_todo: "Sin hacer", me_map_cell: (t, b, h, n, p) => `Tema ${t}, ${b}: ${h} de ${n} preguntas hechas` + (p == null ? "" : `, ${p} % de los puntos`) + ". Pulsa para practicar.", me_trend: "Evolución de la nota", me_bloom: "Rendimiento por nivel de Bloom (todas las pruebas)", me_history: "Historial", me_research: "Investigación", me_delete: "Borrar todos mis datos", me_delete_confirm: "Se borrarán tu historial y tus respuestas de este navegador. No se puede deshacer.", me_delete_yes: "Sí, borrar", me_deleted: "Datos borrados.",
     h_date: "Fecha", h_mode: "Modo", h_n: "Preguntas", h_grade: "Nota", mode_train: "Entrenamiento", mode_exam: "Simulacro",
     c_title: "Antes de empezar", c_text: "Esta aplicación forma parte del estudio BIOCOGNIA sobre aprendizaje de la Bioquímica (Universidad de Córdoba; informe del comité de ética [referencia]). Si aceptas, tus respuestas se guardarán en este navegador con un código aleatorio, sin tu nombre ni tu correo. Al final podrás exportarlas y entregarlas de forma anónima, si quieres. Participar o no, y entregar o no tus datos, no afecta a tu nota. Si no aceptas, puedes usar la aplicación igual.", c_age: "Soy mayor de edad.",
-    c_yes: "Acepto participar", c_no: "Prefiero no participar", c_later: "Puedes cambiar tu decisión cuando quieras en «Mi progreso».", c_on: "Participas en el estudio", c_off: "No participas en el estudio", c_toggle_on: "Participar", c_toggle_off: "Dejar de participar",
+    c_info: "Leer la información completa", c_yes: "Acepto participar", c_no: "Prefiero no participar", c_later: "Puedes cambiar tu decisión cuando quieras en «Mi progreso».", c_on: "Participas en el estudio", c_off: "No participas en el estudio", c_toggle_on: "Participar", c_toggle_off: "Dejar de participar",
     x_title: "Exportar mis datos", x_text: "Genera un archivo con tus respuestas registradas mientras participabas en el estudio. Cada exportación lleva un código aleatorio nuevo; no incluye tu nombre ni tu correo.",
     x_json: "Descargar JSON", x_csv: "Descargar CSV", x_copy: "Copiar datos", x_copied: "Copiado.", x_copy_fail: "No se ha podido copiar: selecciona el texto y cópialo a mano.", x_none: "Aún no hay respuestas registradas para el estudio.", x_off: "Para exportar datos de investigación tienes que participar en el estudio.", x_week: "Semana de uso (desde tu primera prueba)", x_group: "Grupo", x_nogroup: "El estudio de investigación solo está abierto a grupos de la Universidad de Córdoba que entran por el enlace de su curso. Puedes usar QUAESTIA igualmente: tus resultados se guardan en este navegador y no se registra nada para el estudio.",
     f_source: "Preguntas de la <a href=\"https://doi.org/10.21071/000115\" target=\"_blank\" rel=\"noopener\">Guía de Bioquímica Metabólica</a> (UCOPress, Universidad de Córdoba; doi:10.21071/000115; eISBN 978-84-1072-031-2). Recurso educativo abierto.", f_eco: "Parte de BIOCOGNIA · Open Educational Technology", f_data: "Tus datos se guardan solo en este navegador.", f_admin: "Acceso del equipo investigador",
@@ -405,7 +405,7 @@ const I18N = {
     me_map: "What you have practised and how it is going", me_map_note: "Each cell crosses a topic (columns) with a Bloom level (rows). The large number is your percentage of points on those questions and the small one, how many different questions you have done out of those available. The stronger the colour, the better you are doing. Tap a cell to practise exactly that.", me_map_low: "0%", me_map_high: "100%", me_map_todo: "Not done", me_map_cell: (t, b, h, n, p) => `Topic ${t}, ${b}: ${h} of ${n} questions done` + (p == null ? "" : `, ${p}% of points`) + ". Tap to practise.", me_trend: "Grade over time", me_bloom: "Performance by Bloom level (all tests)", me_history: "History", me_research: "Research", me_delete: "Delete all my data", me_delete_confirm: "Your history and answers will be deleted from this browser. This cannot be undone.", me_delete_yes: "Yes, delete", me_deleted: "Data deleted.",
     h_date: "Date", h_mode: "Mode", h_n: "Questions", h_grade: "Grade", mode_train: "Practice", mode_exam: "Mock exam",
     c_title: "Before you start", c_text: "This app is part of the BIOCOGNIA study on learning biochemistry (University of Córdoba; ethics committee report [reference]). If you agree, your answers will be stored in this browser under a random code, without your name or email. At the end you can export them and hand them in anonymously, if you wish. Taking part or not, and handing in your data or not, does not affect your grade. If you don't agree, you can still use the app.", c_age: "I am 18 or older.",
-    c_yes: "I agree to take part", c_no: "I'd rather not take part", c_later: "You can change your decision at any time in “My progress”.", c_on: "You are taking part in the study", c_off: "You are not taking part in the study", c_toggle_on: "Take part", c_toggle_off: "Stop taking part",
+    c_info: "Read the full information", c_yes: "I agree to take part", c_no: "I'd rather not take part", c_later: "You can change your decision at any time in “My progress”.", c_on: "You are taking part in the study", c_off: "You are not taking part in the study", c_toggle_on: "Take part", c_toggle_off: "Stop taking part",
     x_title: "Export my data", x_text: "Creates a file with the answers recorded while you were taking part in the study. Each export gets a new random code and does not include your name or email.",
     x_json: "Download JSON", x_csv: "Download CSV", x_copy: "Copy data", x_copied: "Copied.", x_copy_fail: "Copying failed: select the text and copy it by hand.", x_none: "No answers have been recorded for the study yet.", x_off: "To export research data you need to take part in the study.", x_week: "Week of use (since your first test)", x_group: "Group", x_nogroup: "The research study is open only to University of Córdoba groups who enter through their course link. You can still use QUAESTIA: your results are stored in this browser and nothing is recorded for the study.",
     f_source: "Questions from the <a href=\"https://doi.org/10.21071/000115\" target=\"_blank\" rel=\"noopener\">Metabolic Biochemistry Guide</a> (UCOPress, University of Córdoba; doi:10.21071/000115; eISBN 978-84-1072-031-2). Open educational resource.", f_eco: "Part of BIOCOGNIA · Open Educational Technology", f_data: "Your data are stored only in this browser.", f_admin: "Research team access",
@@ -469,19 +469,24 @@ function render() {
 }
 
 /* ---------- Consentimiento ---------- */
+function infoLink() { return `<a href="../comun/estudio.html?lang=${S.lang}" target="_blank" rel="noopener">${T("c_info")}</a>`; }
 function consentBox() {
   if (!Store.get("grupo", null) || Store.get("consent", null) !== null) return "";
   return `<section class="consent" aria-labelledby="c-t">
-    <h2 id="c-t">${T("c_title")}</h2><p>${T(srvOn() ? "c_text_srv" : "c_text")}</p>
+    <h2 id="c-t">${T("c_title")}</h2><p>${T(srvOn() ? "c_text_srv" : "c_text")} ${infoLink()}</p>
     <label class="check" style="max-width:max-content"><input type="checkbox" id="c-age"><span>${T("c_age")}</span></label>
     <div class="row"><button class="btn primary" type="button" data-consent="1" id="c-yes" disabled>${T("c_yes")}</button><button class="btn" type="button" data-consent="0">${T("c_no")}</button></div>
     <p class="small muted">${T("c_later")}</p></section>`;
 }
+/* Código de participante: aleatorio, se crea al aceptar y no cambia. Va en cada registro enviado al estudio
+   y se muestra en «Mi progreso» para que, si la persona quiere, lo copie en el cuestionario de opinión. */
+function codigoP() { let c = Store.get("codigoP", null); if (!c) { c = uid(8); Store.set("codigoP", c); } return c; }
 function setConsent(v) {
   const age = $("#c-age");
   if (v && age && age.checked) Store.set("mayorEdad", true);
   if (v && !Store.get("mayorEdad", false)) { Store.set("consent", null); render(); window.scrollTo(0, 0); return; }
   Store.set("consent", v); Store.set("consentFecha", new Date().toISOString());
+  if (v) codigoP();
   if (!Store.get("primerUso", null)) Store.set("primerUso", new Date().toISOString());
   render();
 }
@@ -722,7 +727,7 @@ function vMe() {
   const pill = consent === true ? `<span class="pill on">${T("c_on")}</span>` : `<span class="pill off">${T("c_off")}</span>`;
   const grupo = Store.get("grupo", null);
   let research = `<section class="panel stack"><h2>${T("me_research")}</h2><p class="small muted">${T("x_group")}: <span class="num">${esc(grupo || "")}</span></p><div class="row">${pill}<button class="btn" type="button" data-consent="${consent === true ? 0 : 1}">${consent === true ? T("c_toggle_off") : T("c_toggle_on")}</button></div>
-    ${srvPanel()}<h3>${T("x_title")}</h3><p class="small">${T("x_text")}</p><p class="small muted">${T("x_week")}: <span class="num">${semanaCurso()}</span></p>
+    <p class="small">${infoLink()}</p>${srvPanel()}<h3>${T("x_title")}</h3><p class="small">${T("x_text")}</p><p class="small muted">${T("x_week")}: <span class="num">${semanaCurso()}</span></p>
     ${consent !== true ? `<p class="small muted">${T("x_off")}</p>` : `<div class="row"><button class="btn primary" type="button" id="x-json">${T("x_json")}</button><button class="btn" type="button" id="x-csv">${T("x_csv")}</button><button class="btn" type="button" id="x-copy">${T("x_copy")}</button></div><p class="small" id="x-msg" aria-live="polite"></p><textarea id="x-out" readonly hidden aria-label="Datos"></textarea>`}</section>`;
   if (!grupo) research = `<section class="panel stack"><h2>${T("me_research")}</h2><p class="small muted">${T("x_nogroup")}</p></section>`;
   research += usoPanel();
@@ -1360,12 +1365,12 @@ function teachSubmit(e) {
 
 Object.assign(I18N.es, {
   c_text_srv: "Esta aplicación forma parte del estudio BIOCOGNIA sobre aprendizaje de la Bioquímica (Universidad de Córdoba; informe del comité de ética [referencia]). Si aceptas, tus respuestas se enviarán a un servidor en la Unión Europea con un identificador aleatorio, sin tu nombre ni tu correo. Participar o no no afecta a tu nota y el profesor no puede saber quién eres. Si no aceptas, puedes usar la aplicación igual y no se envía nada.",
-  srv_on: "Tus respuestas se envían automáticamente al estudio con un identificador aleatorio.", srv_pending: (n) => `${n} envíos pendientes; se completarán cuando haya conexión.`,
+  srv_on: "Tus respuestas se envían automáticamente al estudio con un identificador aleatorio.", srv_code: "Tu código de participante", srv_code_note: "Si quieres, cópialo en el cuestionario de opinión del final del curso: así podremos relacionar tu opinión con tu uso de la aplicación sin saber quién eres.", srv_pending: (n) => `${n} envíos pendientes; se completarán cuando haya conexión.`,
   srv_del: "Borrar lo que he enviado al estudio", srv_del_confirm: "Se borrarán del servidor todas las respuestas enviadas desde este navegador. No se puede deshacer.", srv_del_yes: "Sí, borrar del servidor", srv_deleted: "Datos borrados del servidor.", srv_del_fail: "No se ha podido borrar ahora. Inténtalo de nuevo con conexión.",
 });
 Object.assign(I18N.en, {
   c_text_srv: "This app is part of the BIOCOGNIA study on learning biochemistry (University of Córdoba; ethics committee report [reference]). If you agree, your answers will be sent to a server in the European Union under a random identifier, without your name or email. Taking part or not does not affect your grade, and the teacher cannot know who you are. If you don't agree, you can still use the app and nothing is sent.",
-  srv_on: "Your answers are sent automatically to the study under a random identifier.", srv_pending: (n) => `${n} uploads pending; they will finish when you are online.`,
+  srv_on: "Your answers are sent automatically to the study under a random identifier.", srv_code: "Your participant code", srv_code_note: "If you wish, copy it into the opinion questionnaire at the end of the course: this lets us relate your opinion to your use of the app without knowing who you are.", srv_pending: (n) => `${n} uploads pending; they will finish when you are online.`,
   srv_del: "Delete what I have sent to the study", srv_del_confirm: "All answers sent from this browser will be deleted from the server. This cannot be undone.", srv_del_yes: "Yes, delete from server", srv_deleted: "Data deleted from the server.", srv_del_fail: "Deletion failed. Try again when you are online.",
 });
 
@@ -1379,14 +1384,14 @@ Object.assign(I18N.en, {
 (function () { const fc = window.QUAESTIA_FIREBASE || {}; CONFIG.uso = !!(fc.uso && fc.config); })();
 Object.assign(I18N.es, {
   u_title: "¿Nos ayudas a saber cuánto se usa QUAESTIA?",
-  u_text: "Si aceptas, al terminar cada test se envía solo el tema, el modo y el número de preguntas, y el día. No se envía ningún identificador, ni tus respuestas, ni tu nota. Sirve para saber cuánto se usa la aplicación (Universidad de Córdoba; informe del comité de ética [referencia]). Si no aceptas, la aplicación funciona igual.",
+  u_text: "Si aceptas, al terminar cada test se envía solo el tema, el modo, el número de preguntas, el idioma y el día. No se envía ningún identificador, ni tus respuestas, ni tu nota. Sirve para saber cuánto se usa la aplicación (Universidad de Córdoba; informe del comité de ética [referencia]). Si no aceptas, la aplicación funciona igual.",
   u_yes: "Sí, contar mi uso", u_no: "No, gracias", u_panel: "Estadísticas de uso", u_on: "Se cuenta tu uso de forma anónima.", u_off: "No se cuenta tu uso.",
   u_toggle_on: "Contar mi uso", u_toggle_off: "Dejar de contar mi uso", u_research: "Como participas en el estudio, tu uso ya se cuenta dentro de él.",
   f_data_uso: "Tus datos se guardan solo en este navegador; si lo has aceptado, se envían recuentos anónimos de uso.",
 });
 Object.assign(I18N.en, {
   u_title: "Will you help us know how much QUAESTIA is used?",
-  u_text: "If you agree, after each test we send only the topic, the mode, the number of questions and the day. No identifier, no answers and no grade are sent. It helps us know how much the app is used (University of Córdoba; ethics committee report [reference]). If you don't agree, the app works the same.",
+  u_text: "If you agree, after each test we send only the topic, the mode, the number of questions, the language and the day. No identifier, no answers and no grade are sent. It helps us know how much the app is used (University of Córdoba; ethics committee report [reference]). If you don't agree, the app works the same.",
   u_yes: "Yes, count my use", u_no: "No, thanks", u_panel: "Usage statistics", u_on: "Your use is counted anonymously.", u_off: "Your use is not counted.",
   u_toggle_on: "Count my use", u_toggle_off: "Stop counting my use", u_research: "As you take part in the study, your use is already counted within it.",
   f_data_uso: "Your data are stored only in this browser; if you agreed, anonymous usage counts are sent.",
@@ -1396,7 +1401,7 @@ function usoOn() { return !!(CONFIG.firebase && CONFIG.uso) || !!window.QUAESTIA
 function usoActivo() { return usoOn() && Store.get("usoConsent", null) === true && !srvParticipa(); }
 function usoBox() {
   if (!usoOn() || Store.get("usoConsent", null) !== null || srvParticipa() || (Store.get("grupo", null) && Store.get("consent", null) === null)) return "";
-  return `<section class="consent" aria-labelledby="u-t"><h2 id="u-t">${T("u_title")}</h2><p class="small">${T("u_text")}</p>
+  return `<section class="consent" aria-labelledby="u-t"><h2 id="u-t">${T("u_title")}</h2><p class="small">${T("u_text")} ${infoLink()}</p>
     <div class="row"><button class="btn primary" type="button" data-uso="1">${T("u_yes")}</button><button class="btn" type="button" data-uso="0">${T("u_no")}</button></div><p class="small muted">${T("c_later")}</p></section>`;
 }
 function usoPanel() {
@@ -1486,13 +1491,13 @@ async function srvDeleteMine() {
 }
 function srvAttempt(rec) {
   srvQueue("intentos", {
-    app: "quaestia", app_version: APP_VERSION, grupo: rec.grupo || Store.get("grupo", null), modo: rec.modo, fecha: rec.fecha, semana_curso: rec.semana_curso, n_intento: rec.n_intento,
+    app: "quaestia", app_version: APP_VERSION, participante: codigoP(), grupo: rec.grupo || Store.get("grupo", null), modo: rec.modo, fecha: rec.fecha, semana_curso: rec.semana_curso, n_intento: rec.n_intento,
     nota: rec.nota, bruto: rec.bruto, max: rec.max, duracion_s: rec.duracion_s, lang: rec.lang, config: rec.config || null,
     items: rec.detalle.map((d) => ({ id: d.id, tema: d.tema, seccion: d.seccion || "", bloom: d.bloom, correctas: d.correctas.join(""), marcadas: d.marcadas.join(""), aciertos: d.aciertos, errores: d.errores, en_blanco: d.enBlanco, puntos: Math.round(d.puntos * 1000) / 1000, tiempo_s: d.tiempo_s })),
   });
 }
 function srvShort(id, reg) {
-  srvQueue("cortas", { app: "quaestia", app_version: APP_VERSION, grupo: Store.get("grupo", null), id, autoeval: reg.autoeval, fecha: reg.fecha, semana_curso: reg.semana_curso, longitud: reg.longitud });
+  srvQueue("cortas", { app: "quaestia", app_version: APP_VERSION, participante: codigoP(), grupo: Store.get("grupo", null), id, autoeval: reg.autoeval, fecha: reg.fecha, semana_curso: reg.semana_curso, longitud: reg.longitud });
 }
 function srvPanel() {
   if (!srvOn() || Store.get("consent", null) !== true || !Store.get("grupo", null)) return "";
@@ -1500,7 +1505,7 @@ function srvPanel() {
   const del = S.srvConfirm
     ? `<div class="confirm" role="alert"><span>${T("srv_del_confirm")}</span><button class="btn primary" type="button" id="srv-del-yes">${T("srv_del_yes")}</button><button class="btn" type="button" id="srv-del-no">${T("q_hand_no")}</button></div>`
     : `<div class="row"><button class="btn ghost" type="button" id="srv-del">${T("srv_del")}</button>${S.srvMsg ? `<span class="small muted">${S.srvMsg}</span>` : ""}</div>`;
-  return `<p class="small">${T("srv_on")}${pend ? ` ${T("srv_pending", pend)}` : ""}</p>${del}`;
+  return `<p class="small">${T("srv_on")}${pend ? ` ${T("srv_pending", pend)}` : ""}</p><p class="small">${T("srv_code")}: <b class="num">${codigoP()}</b><br><span class="muted">${T("srv_code_note")}</span></p>${del}`;
 }
 function srvClick(t) {
   if (t.id === "srv-del") { S.srvConfirm = true; S.srvMsg = ""; render(); return true; }

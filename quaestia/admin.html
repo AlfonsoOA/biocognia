@@ -71,12 +71,12 @@ function csvCell(v) { const s = v == null ? "" : String(v); return /[",\n]/.test
 function csvIntentos(rows) {
   const head = ["participante", "grupo", "app", "app_version", "n_intento", "modo", "fecha", "semana_curso", "nota", "duracion_s", "lang", "item_id", "tema", "seccion", "bloom", "n_correctas", "correctas", "marcadas", "aciertos", "errores", "en_blanco", "puntos", "tiempo_s"];
   const out = [head.join(",")];
-  for (const a of rows) for (const d of a.items || []) out.push([short(a.uid), a.grupo, a.app, a.app_version, a.n_intento, a.modo, a.fecha, a.semana_curso, a.nota, a.duracion_s, a.lang, d.id, d.tema, d.seccion, d.bloom, (d.correctas || "").length, d.correctas, d.marcadas, d.aciertos, d.errores, d.en_blanco ? 1 : 0, d.puntos, d.tiempo_s].map(csvCell).join(","));
+  for (const a of rows) for (const d of a.items || []) out.push([a.participante || short(a.uid), a.grupo, a.app, a.app_version, a.n_intento, a.modo, a.fecha, a.semana_curso, a.nota, a.duracion_s, a.lang, d.id, d.tema, d.seccion, d.bloom, (d.correctas || "").length, d.correctas, d.marcadas, d.aciertos, d.errores, d.en_blanco ? 1 : 0, d.puntos, d.tiempo_s].map(csvCell).join(","));
   return out.join("\n");
 }
 function csvCortas(rows) {
   const head = ["participante", "grupo", "app", "item_id", "autoeval", "fecha", "semana_curso", "longitud"];
-  return [head.join(","), ...rows.map((c) => [short(c.uid), c.grupo, c.app, c.id, c.autoeval, c.fecha, c.semana_curso, c.longitud].map(csvCell).join(","))].join("\n");
+  return [head.join(","), ...rows.map((c) => [c.participante || short(c.uid), c.grupo, c.app, c.id, c.autoeval, c.fecha, c.semana_curso, c.longitud].map(csvCell).join(","))].join("\n");
 }
 function save(name, text, type) { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
 function sel() { const g = $("#grupo").value; return { intentos: D.intentos.filter((a) => !g || a.grupo === g), cortas: D.cortas.filter((c) => !g || c.grupo === g) }; }

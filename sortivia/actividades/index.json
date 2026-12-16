@@ -8,5 +8,10 @@
   "id": "ejemplo-lago-verde",
   "titulo": "El misterio del lago verde",
   "asignatura": "Ejemplo"
+ },
+ {
+  "id": "biodegradacion-tolueno",
+  "titulo": "La pluma de tolueno",
+  "asignatura": "PBB"
  }
 ]

@@ -1,0 +1,802 @@
+{
+ "schema": "sortivia-actividad/3",
+ "id": "biodegradacion-tolueno",
+ "metodologia": "ESTOPA",
+ "titulo": {
+  "es": "La pluma de tolueno",
+  "en": "The toluene plume"
+ },
+ "resumen": {
+  "es": "Un antiguo depósito de disolventes ha dejado una pluma de tolueno en el acuífero de un polígono industrial. La empresa quiere declarar atenuación natural y ahorrarse el tratamiento. Diseñad la estrategia que demuestre si el tolueno se está degradando de verdad, por qué ruta y quién lo hace, y proponed el tratamiento, sin pasaros del presupuesto.",
+  "en": "An old solvent tank has left a toluene plume in the aquifer of an industrial estate. The company wants to claim natural attenuation and skip the treatment. Design the strategy that shows whether toluene is really being degraded, by which pathway and by whom, and propose the treatment, within budget."
+ },
+ "presupuesto": 16500.0,
+ "numeros": 10,
+ "rondas": 2,
+ "puntos_por_numero": 10.0,
+ "bloques_obligatorios": [
+  "site-characterization",
+  "treatment"
+ ],
+ "bloques": [
+  {
+   "id": "site-characterization",
+   "nombre": {
+    "en": "Site characterization",
+    "es": "Caracterización del emplazamiento"
+   },
+   "decisiones": [
+    {
+     "id": "design",
+     "nombre": {
+      "en": "Design",
+      "es": "Diseño"
+     },
+     "tipo": "unica",
+     "opciones": [
+      {
+       "id": "plume-only",
+       "label": {
+        "en": "Plume only",
+        "es": "Solo la pluma"
+       },
+       "coste": {
+        "tipo": "condiciones",
+        "valor": 1.0
+       }
+      },
+      {
+       "id": "plume-vs-upstream-control-well",
+       "label": {
+        "en": "Plume vs upstream control well",
+        "es": "Pluma frente a pozo control aguas arriba"
+       },
+       "coste": {
+        "tipo": "condiciones",
+        "valor": 2.0
+       }
+      }
+     ]
+    },
+    {
+     "id": "replicates",
+     "nombre": {
+      "en": "Replicates",
+      "es": "Réplicas"
+     },
+     "tipo": "unica",
+     "opciones": [
+      {
+       "id": "1",
+       "label": {
+        "en": "1",
+        "es": "1"
+       },
+       "coste": {
+        "tipo": "replicas",
+        "valor": 0.0,
+        "n": 1
+       }
+      },
+      {
+       "id": "3",
+       "label": {
+        "en": "3",
+        "es": "3"
+       },
+       "coste": {
+        "tipo": "replicas",
+        "valor": 0.0,
+        "n": 3
+       }
+      },
+      {
+       "id": "5",
+       "label": {
+        "en": "5",
+        "es": "5"
+       },
+       "coste": {
+        "tipo": "replicas",
+        "valor": 0.0,
+        "n": 5
+       }
+      }
+     ]
+    },
+    {
+     "id": "toluene-quantification",
+     "nombre": {
+      "en": "Toluene quantification",
+      "es": "Cuantificación de tolueno"
+     },
+     "tipo": "unica",
+     "opciones": [
+      {
+       "id": "gc-ms",
+       "label": {
+        "en": "GC-MS [headspace]",
+        "es": "GC-MS [espacio de cabeza]"
+       },
+       "coste": {
+        "tipo": "muestra",
+        "valor": 90.0
+       }
+      },
+      {
+       "id": "field-colorimetric-kit",
+       "label": {
+        "en": "Field colorimetric kit",
+        "es": "Kit colorimétrico de campo"
+       },
+       "coste": {
+        "tipo": "muestra",
+        "valor": 10.0
+       }
+      }
+     ]
+    },
+    {
+     "id": "redox-characterization",
+     "nombre": {
+      "en": "Redox characterization",
+      "es": "Caracterización redox"
+     },
+     "tipo": "unica",
+     "opciones": [
+      {
+       "id": "full-redox-profile",
+       "label": {
+        "en": "Full redox profile [O2, NO3-, Fe(II), SO4=, CH4]",
+        "es": "Perfil redox completo [O2, NO3-, Fe(II), SO4=, CH4]"
+       },
+       "coste": {
+        "tipo": "fijo",
+        "valor": 350.0
+       }
+      },
+      {
+       "id": "dissolved-oxygen-only",
+       "label": {
+        "en": "Dissolved oxygen only",
+        "es": "Solo oxígeno disuelto"
+       },
+       "coste": {
+        "tipo": "fijo",
+        "valor": 50.0
+       }
+      }
+     ]
+    }
+   ],
+   "objetivo": {
+    "id": "sampling",
+    "nombre": {
+     "en": "Sampling",
+     "es": "Muestreo"
+    }
+   }
+  },
+  {
+   "id": "enrichment-cultures",
+   "nombre": {
+    "en": "Enrichment cultures",
+    "es": "Cultivos de enriquecimiento"
+   },
+   "decisiones": [
+    {
+     "id": "enrichment",
+     "nombre": {
+      "en": "Enrichment",
+      "es": "Enriquecimiento"
+     },
+     "tipo": "multiple",
+     "opciones": [
+      {
+       "id": "aerobic-enrichment-on-toluene",
+       "label": {
+        "en": "Aerobic enrichment on toluene",
+        "es": "Enriquecimiento aerobio con tolueno"
+       },
+       "coste": {
+        "tipo": "fijo",
+        "valor": 300.0
+       }
+      },
+      {
+       "id": "nitrate-reducing-enrichment-on-toluene",
+       "label": {
+        "en": "Nitrate-reducing enrichment on toluene",
+        "es": "Enriquecimiento reductor de nitrato con tolueno"
+       },
+       "coste": {
+        "tipo": "fijo",
+        "valor": 450.0
+       }
+      }
+     ]
+    },
+    {
+     "id": "isolation",
+     "nombre": {
+      "en": "Isolation",
+      "es": "Aislamiento"
+     },
+     "tipo": "unica",
+     "opciones": [
+      {
+       "id": "isolation-and-identification-of-degraders",
+       "label": {
+        "en": "Isolation and identification of degraders",
+        "es": "Aislamiento e identificación de degradadores"
+       },
+       "coste": {
+        "tipo": "fijo",
+        "valor": 350.0
+       }
+      }
+     ]
+    }
+   ],
+   "objetivo": {
+    "id": "who-degrades-it",
+    "nombre": {
+     "en": "Who degrades it?",
+     "es": "¿Quién lo degrada?"
+    }
+   }
+  },
+  {
+   "id": "metagenomics",
+   "nombre": {
+    "en": "Metagenomics",
+    "es": "Metagenómica"
+   },
+   "decisiones": [
+    {
+     "id": "sequencing",
+     "nombre": {
+      "en": "Sequencing",
+      "es": "Secuenciación"
+     },
+     "tipo": "multiple",
+     "opciones": [
+      {
+       "id": "short-reads",
+       "label": {
+        "en": "Short reads",
+        "es": "Lecturas cortas"
+       },
+       "coste": {
+        "tipo": "muestra",
+        "valor": 150.0
+       }
+      },
+      {
+       "id": "long-reads",
+       "label": {
+        "en": "Long reads",
+        "es": "Lecturas largas"
+       },
+       "coste": {
+        "tipo": "muestra",
+        "valor": 400.0
+       }
+      }
+     ]
+    },
+    {
+     "id": "binning-mags",
+     "nombre": {
+      "en": "Binning (MAGs)",
+      "es": "Binning (MAG)"
+     },
+     "tipo": "unica",
+     "opciones": [
+      {
+       "id": "yes",
+       "label": {
+        "en": "Yes",
+        "es": "Sí"
+       },
+       "coste": {
+        "tipo": "fijo",
+        "valor": 150.0
+       }
+      },
+      {
+       "id": "no",
+       "label": {
+        "en": "No",
+        "es": "No"
+       },
+       "coste": {
+        "tipo": "fijo",
+        "valor": 0.0
+       }
+      }
+     ]
+    }
+   ],
+   "objetivo": {
+    "id": "who-degrades-it",
+    "nombre": {
+     "en": "Who degrades it?",
+     "es": "¿Quién lo degrada?"
+    }
+   }
+  },
+  {
+   "id": "16s-amplicons",
+   "nombre": {
+    "en": "16S amplicons",
+    "es": "Amplicones 16S"
+   },
+   "decisiones": [
+    {
+     "id": "sequencing",
+     "nombre": {
+      "en": "Sequencing",
+      "es": "Secuenciación"
+     },
+     "tipo": "unica",
+     "opciones": [
+      {
+       "id": "v3-v4-amplicons",
+       "label": {
+        "en": "V3-V4 amplicons",
+        "es": "Amplicones V3-V4"
+       },
+       "coste": {
+        "tipo": "muestra",
+        "valor": 40.0
+       }
+      }
+     ]
+    }
+   ],
+   "objetivo": {
+    "id": "who-degrades-it",
+    "nombre": {
+     "en": "Who degrades it?",
+     "es": "¿Quién lo degrada?"
+    }
+   }
+  },
+  {
+   "id": "catabolic-genes",
+   "nombre": {
+    "en": "Catabolic genes",
+    "es": "Genes catabólicos"
+   },
+   "decisiones": [
+    {
+     "id": "qpcr-targets",
+     "nombre": {
+      "en": "qPCR targets",
+      "es": "Dianas de qPCR"
+     },
+     "tipo": "multiple",
+     "opciones": [
+      {
+       "id": "tmoa-todc",
+       "label": {
+        "en": "tmoA / todC [aerobic route]",
+        "es": "tmoA / todC [ruta aerobia]"
+       },
+       "coste": {
+        "tipo": "muestra",
+        "valor": 45.0
+       }
+      },
+      {
+       "id": "bssa",
+       "label": {
+        "en": "bssA [anaerobic route]",
+        "es": "bssA [ruta anaerobia]"
+       },
+       "coste": {
+        "tipo": "muestra",
+        "valor": 45.0
+       }
+      },
+      {
+       "id": "16s-rrna-as-normalisation-gene",
+       "label": {
+        "en": "16S rRNA as normalisation gene",
+        "es": "ARNr 16S como gen normalizador"
+       },
+       "coste": {
+        "tipo": "muestra",
+        "valor": 20.0
+       }
+      }
+     ]
+    },
+    {
+     "id": "primer-validation",
+     "nombre": {
+      "en": "Primer validation",
+      "es": "Validación de cebadores"
+     },
+     "tipo": "unica",
+     "opciones": [
+      {
+       "id": "yes",
+       "label": {
+        "en": "Yes",
+        "es": "Sí"
+       },
+       "coste": {
+        "tipo": "fijo",
+        "valor": 150.0
+       }
+      },
+      {
+       "id": "no",
+       "label": {
+        "en": "No",
+        "es": "No"
+       },
+       "coste": {
+        "tipo": "fijo",
+        "valor": 0.0
+       }
+      }
+     ]
+    }
+   ],
+   "objetivo": {
+    "id": "catabolic-potential",
+    "nombre": {
+     "en": "Catabolic potential",
+     "es": "Potencial catabólico"
+    }
+   }
+  },
+  {
+   "id": "gene-expression",
+   "nombre": {
+    "en": "Gene expression",
+    "es": "Expresión génica"
+   },
+   "decisiones": [
+    {
+     "id": "approach",
+     "nombre": {
+      "en": "Approach",
+      "es": "Enfoque"
+     },
+     "tipo": "multiple",
+     "opciones": [
+      {
+       "id": "metatranscriptomics",
+       "label": {
+        "en": "Metatranscriptomics [RNA-seq]",
+        "es": "Metatranscriptómica [RNA-seq]"
+       },
+       "coste": {
+        "tipo": "muestra",
+        "valor": 350.0
+       }
+      },
+      {
+       "id": "metaproteomics",
+       "label": {
+        "en": "Metaproteomics [LC-MS/MS]",
+        "es": "Metaproteómica [LC-MS/MS]"
+       },
+       "coste": {
+        "tipo": "muestra",
+        "valor": 300.0
+       }
+      },
+      {
+       "id": "rt-qpcr-of-the-catabolic-genes",
+       "label": {
+        "en": "RT-qPCR of the catabolic genes",
+        "es": "RT-qPCR de los genes catabólicos"
+       },
+       "coste": {
+        "tipo": "muestra",
+        "valor": 70.0
+       }
+      }
+     ]
+    },
+    {
+     "id": "rna-preservation",
+     "nombre": {
+      "en": "RNA preservation",
+      "es": "Conservación del ARN"
+     },
+     "tipo": "unica",
+     "opciones": [
+      {
+       "id": "on-site-preservation-and-cold-chain",
+       "label": {
+        "en": "On-site preservation and cold chain",
+        "es": "Conservación in situ y cadena de frío"
+       },
+       "coste": {
+        "tipo": "fijo",
+        "valor": 200.0
+       }
+      },
+      {
+       "id": "none",
+       "label": {
+        "en": "None",
+        "es": "Ninguna"
+       },
+       "coste": {
+        "tipo": "fijo",
+        "valor": 0.0
+       }
+      }
+     ]
+    }
+   ],
+   "objetivo": {
+    "id": "activity",
+    "nombre": {
+     "en": "Activity",
+     "es": "Actividad"
+    }
+   }
+  },
+  {
+   "id": "in-situ-evidence",
+   "nombre": {
+    "en": "In situ evidence",
+    "es": "Prueba in situ"
+   },
+   "decisiones": [
+    {
+     "id": "evidence",
+     "nombre": {
+      "en": "Evidence",
+      "es": "Prueba"
+     },
+     "tipo": "multiple",
+     "opciones": [
+      {
+       "id": "csia",
+       "label": {
+        "en": "CSIA [carbon isotope fractionation]",
+        "es": "CSIA [fraccionamiento isotópico del carbono]"
+       },
+       "coste": {
+        "tipo": "muestra",
+        "valor": 200.0
+       }
+      },
+      {
+       "id": "sterile-abiotic-control-microcosms",
+       "label": {
+        "en": "Sterile abiotic control microcosms",
+        "es": "Microcosmos control abióticos estériles"
+       },
+       "coste": {
+        "tipo": "fijo",
+        "valor": 250.0
+       }
+      },
+      {
+       "id": "13c-toluene-sip-microcosms",
+       "label": {
+        "en": "13C-toluene SIP microcosms",
+        "es": "Microcosmos de SIP con tolueno marcado con 13C"
+       },
+       "coste": {
+        "tipo": "fijo",
+        "valor": 700.0
+       }
+      },
+      {
+       "id": "toluene-disappearance-over-time-only",
+       "label": {
+        "en": "Toluene disappearance over time only",
+        "es": "Solo la desaparición del tolueno con el tiempo"
+       },
+       "coste": {
+        "tipo": "muestra",
+        "valor": 60.0
+       }
+      }
+     ]
+    }
+   ],
+   "objetivo": {
+    "id": "proof-of-degradation",
+    "nombre": {
+     "en": "Proof of degradation",
+     "es": "Prueba de degradación"
+    }
+   }
+  },
+  {
+   "id": "treatment",
+   "nombre": {
+    "en": "Treatment",
+    "es": "Tratamiento"
+   },
+   "decisiones": [
+    {
+     "id": "approach",
+     "nombre": {
+      "en": "Approach",
+      "es": "Estrategia"
+     },
+     "tipo": "unica",
+     "opciones": [
+      {
+       "id": "monitored-natural-attenuation",
+       "label": {
+        "en": "Monitored natural attenuation",
+        "es": "Atenuación natural monitorizada"
+       },
+       "coste": {
+        "tipo": "fijo",
+        "valor": 400.0
+       }
+      },
+      {
+       "id": "nitrate-biostimulation",
+       "label": {
+        "en": "Nitrate biostimulation",
+        "es": "Bioestimulación con nitrato"
+       },
+       "coste": {
+        "tipo": "fijo",
+        "valor": 900.0
+       }
+      },
+      {
+       "id": "oxygen-release-compounds",
+       "label": {
+        "en": "Oxygen release compounds",
+        "es": "Compuestos liberadores de oxígeno"
+       },
+       "coste": {
+        "tipo": "fijo",
+        "valor": 1100.0
+       }
+      },
+      {
+       "id": "bioaugmentation",
+       "label": {
+        "en": "Bioaugmentation [commercial consortium]",
+        "es": "Bioaumentación [consorcio comercial]"
+       },
+       "coste": {
+        "tipo": "fijo",
+        "valor": 1400.0
+       }
+      }
+     ]
+    },
+    {
+     "id": "nutrients",
+     "nombre": {
+      "en": "Nutrients",
+      "es": "Nutrientes"
+     },
+     "tipo": "unica",
+     "opciones": [
+      {
+       "id": "balanced-n-and-p",
+       "label": {
+        "en": "Balanced N and P",
+        "es": "N y P equilibrados"
+       },
+       "coste": {
+        "tipo": "fijo",
+        "valor": 250.0
+       }
+      },
+      {
+       "id": "none",
+       "label": {
+        "en": "None",
+        "es": "Ninguno"
+       },
+       "coste": {
+        "tipo": "fijo",
+        "valor": 0.0
+       }
+      }
+     ]
+    }
+   ],
+   "objetivo": {
+    "id": "treatment",
+    "nombre": {
+     "en": "Treatment",
+     "es": "Tratamiento"
+    }
+   }
+  },
+  {
+   "id": "monitoring",
+   "nombre": {
+    "en": "Monitoring",
+    "es": "Seguimiento"
+   },
+   "decisiones": [
+    {
+     "id": "monitoring-wells",
+     "nombre": {
+      "en": "Monitoring wells",
+      "es": "Pozos de seguimiento"
+     },
+     "tipo": "contador",
+     "opciones": [
+      {
+       "id": "n",
+       "label": {
+        "en": "Wells along the plume",
+        "es": "Pozos a lo largo de la pluma"
+       },
+       "coste": {
+        "tipo": "unidad",
+        "valor": 150.0
+       }
+      }
+     ]
+    },
+    {
+     "id": "analyses",
+     "nombre": {
+      "en": "Analyses",
+      "es": "Análisis"
+     },
+     "tipo": "multiple",
+     "opciones": [
+      {
+       "id": "metabolites",
+       "label": {
+        "en": "Metabolites [benzylsuccinate, cresols]",
+        "es": "Metabolitos [bencilsuccinato, cresoles]"
+       },
+       "coste": {
+        "tipo": "muestra",
+        "valor": 120.0
+       }
+      },
+      {
+       "id": "ecotoxicity-test",
+       "label": {
+        "en": "Ecotoxicity test",
+        "es": "Ensayo de ecotoxicidad"
+       },
+       "coste": {
+        "tipo": "fijo",
+        "valor": 300.0
+       }
+      },
+      {
+       "id": "microbial-community-follow-up",
+       "label": {
+        "en": "Microbial community follow-up",
+        "es": "Seguimiento de la comunidad microbiana"
+       },
+       "coste": {
+        "tipo": "muestra",
+        "valor": 90.0
+       }
+      }
+     ]
+    }
+   ],
+   "objetivo": {
+    "id": "validation",
+    "nombre": {
+     "en": "Validation",
+     "es": "Validación"
+    }
+   }
+  }
+ ],
+ "asignatura": "PBB"
+}

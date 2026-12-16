@@ -156,15 +156,18 @@ if bruto > 0:
     clave["puntos"] = {k: round(v * f, 1) for k, v in clave["puntos"].items()}
     for r in clave.get("reglas", []):
         r["puntos"] = round(r["puntos"] * f, 1)
-    total, det = OPT.puntos_detalle(act, clave, plan)
-    resto = round(objetivo - total, 1)
-    if resto:
-        cand = [(p, f"{bb}/{dd}/{oo}") for bb, dd, oo, p, c in det
-                if c and bb != "regla" and f"{bb}/{dd}/{oo}" in clave["puntos"]]
-        if cand:
+    for intento in range(3):
+        total, det = OPT.puntos_detalle(act, clave, plan)
+        resto = round(objetivo - total, 1)
+        if abs(resto) >= 0.05:
+            cand = [(p, f"{bb}/{dd}/{oo}") for bb, dd, oo, p, c in det
+                    if c and bb != "regla" and f"{bb}/{dd}/{oo}" in clave["puntos"]]
+            if not cand: break
             k = max(cand)[1]
             clave["puntos"][k] = round(clave["puntos"][k] + resto, 1)
-    bruto, plan = buscar()   # se vuelve a buscar con los puntos ya reponderados, para comprobarlo
+        # se vuelve a buscar con los puntos ya reponderados, para comprobarlo
+        bruto, plan = buscar()
+        if abs(round(objetivo - bruto, 1)) < 0.05: break
 clave["escala"] = {"objetivo": objetivo, "tope": objetivo, "presupuesto": act["presupuesto"]}
 
 os.makedirs(out_pub_dir, exist_ok=True); os.makedirs(out_key_dir, exist_ok=True)

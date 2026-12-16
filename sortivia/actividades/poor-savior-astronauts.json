@@ -3,14 +3,14 @@
  "id": "poor-savior-astronauts",
  "metodologia": "ESTOPA",
  "titulo": {
-  "es": "The poor savior astronauts",
+  "es": "Los bravos pero pobres astronautas",
   "en": "The poor savior astronauts"
  },
  "resumen": {
-  "es": "Diseñad la estrategia ómica más eficiente para demostrar la ruta biosintética de la Pepitina con un presupuesto de 17.000 €.",
-  "en": "Design the most efficient omics strategy to demonstrate the biosynthetic pathway of Pepitin with a budget of €17,000."
+  "es": "Diseñad la estrategia ómica más eficiente para demostrar la ruta biosintética de la Pepitina con un presupuesto de 19.000 €.",
+  "en": "Design the most efficient omics strategy to demonstrate the biosynthetic pathway of Pepitin with a budget of €19,000."
  },
- "presupuesto": 17000.0,
+ "presupuesto": 19000.0,
  "numeros": 10,
  "rondas": 2,
  "puntos_por_numero": 10.0,
@@ -138,6 +138,38 @@
        "coste": {
         "tipo": "condiciones",
         "valor": 2.0
+       }
+      }
+     ]
+    },
+    {
+     "id": "sample-handling",
+     "nombre": {
+      "en": "Sample handling",
+      "es": "Manejo de las muestras"
+     },
+     "tipo": "unica",
+     "opciones": [
+      {
+       "id": "same-aliquot-for-every-omics",
+       "label": {
+        "en": "Same aliquot for every omics",
+        "es": "Misma alícuota para todas las ómicas"
+       },
+       "coste": {
+        "tipo": "fijo",
+        "valor": 850.0
+       }
+      },
+      {
+       "id": "independent-sampling-per-omics",
+       "label": {
+        "en": "Independent sampling per omics",
+        "es": "Muestreo independiente para cada ómica"
+       },
+       "coste": {
+        "tipo": "fijo",
+        "valor": 0.0
        }
       }
      ]
@@ -4109,6 +4141,98 @@
      "es": "Validación"
     }
    }
+  },
+  {
+   "id": "multi-omics-integration",
+   "nombre": {
+    "en": "Multi-omics integration",
+    "es": "Integración multiómica"
+   },
+   "decisiones": [
+    {
+     "id": "approach",
+     "nombre": {
+      "en": "Approach",
+      "es": "Enfoque"
+     },
+     "tipo": "multiple",
+     "opciones": [
+      {
+       "id": "mofa",
+       "label": {
+        "en": "MOFA [unsupervised factors]",
+        "es": "MOFA [factores no supervisados]"
+       },
+       "coste": {
+        "tipo": "fijo",
+        "valor": 850.0
+       }
+      },
+      {
+       "id": "diablo",
+       "label": {
+        "en": "DIABLO [supervised multi-block sPLS-DA]",
+        "es": "DIABLO [sPLS-DA multibloque supervisado]"
+       },
+       "coste": {
+        "tipo": "fijo",
+        "valor": 850.0
+       }
+      },
+      {
+       "id": "pairwise-correlations-between-omics",
+       "label": {
+        "en": "Pairwise correlations between omics",
+        "es": "Correlaciones par a par entre ómicas"
+       },
+       "coste": {
+        "tipo": "fijo",
+        "valor": 170.0
+       }
+      }
+     ]
+    },
+    {
+     "id": "validation",
+     "nombre": {
+      "en": "Validation",
+      "es": "Validación"
+     },
+     "tipo": "unica",
+     "opciones": [
+      {
+       "id": "cross-validation-with-permutation-test",
+       "label": {
+        "en": "Cross-validation with permutation test",
+        "es": "Validación cruzada con test de permutaciones"
+       },
+       "coste": {
+        "tipo": "fijo",
+        "valor": 510.0
+       }
+      },
+      {
+       "id": "none",
+       "label": {
+        "en": "None",
+        "es": "Ninguna"
+       },
+       "coste": {
+        "tipo": "fijo",
+        "valor": 0.0
+       }
+      }
+     ]
+    }
+   ],
+   "objetivo": {
+    "id": "integration",
+    "nombre": {
+     "en": "Integration",
+     "es": "Integración"
+    }
+   }
   }
- ]
+ ],
+ "asignatura": "BMS"
 }
